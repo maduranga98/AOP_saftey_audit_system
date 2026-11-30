@@ -18,7 +18,7 @@ export default function AdminOverview() {
   const subAreas = (config?.subAreas ?? []).filter((s) => s.active);
   const people = (config?.people ?? []).filter((p) => p.active);
   const observations = subAreas.reduce((n, s) => n + (checklists?.lists[s.id]?.filter((o) => o.active).length ?? 0), 0);
-  const unassigned = subAreas.filter((s) => s.ownerIds.length === 0 && s.managerIds.length === 0);
+  const unassigned = subAreas.filter((s) => !s.ownerName && !s.managerName);
   const byRole = (r: Role) => people.filter((p) => p.roles.includes(r)).length;
   const testAccounts = people.filter((p) => p.test).length;
 
@@ -30,16 +30,15 @@ export default function AdminOverview() {
         <Stat label="Areas" value={config?.areas.length ?? 0} />
         <Stat label="Sub-areas" value={subAreas.length} />
         <Stat label="Observations" value={observations} />
-        <Stat label="Active users" value={people.length} hint={(['auditor', 'area', 'admin'] as Role[]).map((r) => `${byRole(r)} ${ROLE_LABEL[r].toLowerCase()}`).join(' · ')} />
+        <Stat label="Active users" value={people.length} hint={(['auditor', 'admin'] as Role[]).map((r) => `${byRole(r)} ${ROLE_LABEL[r].toLowerCase()}`).join(' · ')} />
       </div>
 
       <h2 className="mb-3 mt-8 text-sm font-semibold text-slate-900">Setup to finish</h2>
       <Card className="divide-y divide-slate-100">
         <SetupRow done={people.some((p) => p.roles.includes('auditor'))} label="Add at least one auditor" to="/admin/users" />
-        <SetupRow done={people.some((p) => p.roles.includes('area'))} label="Add area owners and managers" to="/admin/users" />
         <SetupRow
           done={unassigned.length === 0}
-          label={unassigned.length === 0 ? 'Every sub-area has an owner or manager' : `${unassigned.length} sub-areas have no owner or manager`}
+          label={unassigned.length === 0 ? 'Every sub-area has an owner or manager name' : `${unassigned.length} sub-areas have no owner or manager name`}
           to="/admin/areas"
         />
         <SetupRow

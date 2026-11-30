@@ -44,10 +44,17 @@ export function updateSubArea(subAreaId: string, patch: Partial<Omit<SubArea, 'i
   return mutateMain((c) => {
     const idx = c.subAreas.findIndex((s) => s.id === subAreaId);
     if (idx < 0) throw new Error('Sub-area no longer exists.');
-    const subAreas = [...c.subAreas];
+    const subAreas = c.subAreas.map(withoutLegacyIds);
     subAreas[idx] = { ...subAreas[idx], ...patch };
     return { subAreas };
   });
+}
+
+/** Drops the old ownerIds/managerIds fields (owners and managers used to be user accounts). */
+function withoutLegacyIds(s: SubArea): SubArea {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { ownerIds, managerIds, ...rest } = s as SubArea & { ownerIds?: unknown; managerIds?: unknown };
+  return { ...rest, ownerName: rest.ownerName ?? '', managerName: rest.managerName ?? '' };
 }
 
 export function addArea(name: string): Promise<void> {
@@ -91,8 +98,8 @@ export async function addSubArea(areaId: string, name: string): Promise<string> 
       areaId,
       name: n,
       order: Math.max(0, ...c.subAreas.map((s) => s.order)) + 1,
-      ownerIds: [],
-      managerIds: [],
+      ownerName: '',
+      managerName: '',
       contractors: [],
       active: true,
     };

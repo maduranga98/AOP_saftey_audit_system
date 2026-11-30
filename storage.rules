@@ -25,7 +25,7 @@ service firebase.storage {
     // actions/{actionId}/{photoId}.webp
     match /actions/{actionId}/{rest=**} {
       allow read: if hasAnyRole();
-      allow create: if hasRole('area') && isPhoto();
+      allow create: if hasRole('admin') && isPhoto();
       allow update, delete: if false;
     }
 

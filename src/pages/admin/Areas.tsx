@@ -57,14 +57,13 @@ function NameDialog({ dialog, onClose }: { dialog: NonNullable<Dialog>; onClose:
 }
 
 export default function Areas() {
-  const { sortedAreas, subAreasOf, personById, observationsOf, config } = useConfig();
+  const { sortedAreas, subAreasOf, observationsOf, config } = useConfig();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<'all' | 'unassigned' | 'hidden'>('all');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [error, setError] = useState<string | null>(null);
   const term = q.trim().toLowerCase();
 
-  const names = (ids: string[]) => ids.map((id) => personById.get(id)?.name ?? '?').join(', ');
   const total = (config?.subAreas ?? []).filter((s) => s.active).length;
 
   const run = async (fn: () => Promise<void>) => {
@@ -82,7 +81,7 @@ export default function Areas() {
       subs: subAreasOf(a.id).filter(
         (s) =>
           (!term || s.name.toLowerCase().includes(term) || a.name.toLowerCase().includes(term)) &&
-          (filter === 'all' ? true : filter === 'hidden' ? !s.active || a.active === false : s.active && s.ownerIds.length === 0 && s.managerIds.length === 0),
+          (filter === 'all' ? true : filter === 'hidden' ? !s.active || a.active === false : s.active && !s.ownerName && !s.managerName),
       ),
     }))
     .filter((g) => g.subs.length > 0 || (!term && filter === 'all'));
@@ -106,7 +105,7 @@ export default function Areas() {
         </div>
         <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="h-10 rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300">
           <option value="all">All sub-areas</option>
-          <option value="unassigned">Without owner or manager</option>
+          <option value="unassigned">Without owner or manager name</option>
           <option value="hidden">Hidden</option>
         </select>
       </div>
@@ -144,14 +143,10 @@ export default function Areas() {
                     {s.name} {!s.active && <Badge className="ml-1 bg-slate-100 text-slate-500 ring-slate-400/20">Hidden</Badge>}
                   </span>
                   <span className="w-full text-slate-600 sm:w-auto sm:min-w-[240px]">
-                    {s.ownerIds.length || s.managerIds.length ? (
-                      <>
-                        {s.ownerIds.length > 0 && <>Owner: {names(s.ownerIds)}</>}
-                        {s.ownerIds.length > 0 && s.managerIds.length > 0 && ' · '}
-                        {s.managerIds.length > 0 && <>Manager: {names(s.managerIds)}</>}
-                      </>
+                    {s.ownerName || s.managerName ? (
+                      [s.ownerName && `Owner: ${s.ownerName}`, s.managerName && `Manager: ${s.managerName}`].filter(Boolean).join(' · ')
                     ) : (
-                      <Badge className="bg-amber-50 text-amber-700 ring-amber-600/20">Not assigned</Badge>
+                      <Badge className="bg-amber-50 text-amber-700 ring-amber-600/20">No owner or manager</Badge>
                     )}
                   </span>
                   <span className="text-xs text-slate-400">

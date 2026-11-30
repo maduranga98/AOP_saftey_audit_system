@@ -33,9 +33,7 @@ service cloud.firestore {
 
     // One document per audit. Immutable once written, except an admin void.
     match /audits/{auditId} {
-      allow read: if isAdmin()
-        || (signedIn() && (resource.data.auditorUid == request.auth.uid
-                           || request.auth.uid in resource.data.assigneeIds));
+      allow read: if isAdmin() || (signedIn() && resource.data.auditorUid == request.auth.uid);
       allow create: if hasRole('auditor')
         && request.resource.data.id == auditId
         && request.resource.data.auditorUid == request.auth.uid
@@ -45,7 +43,6 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0
         && request.resource.data.items.size() <= 60
-        && request.resource.data.assigneeIds is list
         && !('voided' in request.resource.data);
       allow update: if isAdmin()
         && changed().hasOnly(['voided', 'voidReason', 'voidedBy', 'voidedAt'])
@@ -54,23 +51,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // One document per finding (score below 1). Closed by the area owner or manager with photo proof.
+    // One document per finding (score below 1). Closed by the safety officer with photo proof.
     match /actions/{actionId} {
-      allow read: if isAdmin()
-        || (signedIn() && (resource.data.raisedBy == request.auth.uid
-                           || request.auth.uid in resource.data.assigneeIds));
+      allow read: if isAdmin() || (signedIn() && resource.data.raisedBy == request.auth.uid);
       allow create: if hasRole('auditor')
         && request.resource.data.raisedBy == request.auth.uid
         && request.resource.data.status == 'open'
-        && request.resource.data.assigneeIds is list
         && actionId.matches('^' + request.resource.data.auditId + '_.+$');
-      allow update: if hasRole('area')
-        && request.auth.uid in resource.data.assigneeIds
+      allow update: if isAdmin()
         && resource.data.status == 'open'
         && request.resource.data.status == 'closed'
         && changed().hasOnly(['status', 'response', 'closedAt'])
         && request.resource.data.response.byUid == request.auth.uid
         && request.resource.data.response.comment is string
+        && request.resource.data.response.fixedBy is string
         && request.resource.data.response.photos is list
         && request.resource.data.response.photos.size() >= 1
         && request.resource.data.response.photos.size() <= 5;
@@ -79,7 +73,7 @@ service cloud.firestore {
 
     // Monthly roll-ups for the dashboard, written only by Cloud Functions.
     match /summaries/{month} {
-      allow read: if isAdmin() || hasRole('area');
+      allow read: if isAdmin();
       allow write: if false;
     }
 

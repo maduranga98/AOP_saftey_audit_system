@@ -11,7 +11,7 @@ import { FilterSelect, monthOptions } from '@/components/FilterSelect';
 import { Alert, Button, Card, EmptyState, PageHeader, Spinner } from '@/components/ui';
 
 export default function Actions() {
-  const { config, sortedAreas, subAreasOf } = useConfig();
+  const { sortedAreas, subAreasOf } = useConfig();
   const [params, setParams] = useSearchParams();
   const status = params.get('status') ?? 'open';
   const month = params.get('month') ?? '';
@@ -42,7 +42,7 @@ export default function Actions() {
 
   return (
     <div className="max-w-4xl">
-      <PageHeader title="Corrective actions" subtitle="Raised for every score below 1. Area owners and managers close them with photo proof." />
+      <PageHeader title="Corrective actions" subtitle="Raised for every score below 1. Close each one with what was done and photo proof." />
 
       <div className="mb-4 flex flex-wrap gap-3">
         <FilterSelect label="Status" value={status} onChange={(v) => set('status', v === 'open' ? '' : v)}>
@@ -75,7 +75,8 @@ export default function Actions() {
             {shown.map((a) => (
               <div key={a.id}>
                 <p className="px-4 pt-3 text-xs font-medium text-slate-500">
-                  {a.subAreaName} · {config?.people.filter((p) => a.assigneeIds.includes(p.uid)).map((p) => p.name).join(', ') || 'No owner or manager'}
+                  {a.subAreaName}
+                  {a.ownerName ? ` · Owner: ${a.ownerName}` : ''}
                 </p>
                 <ActionRow action={a} to={`/admin/actions/${a.id}`} closed={a.status === 'closed'} />
               </div>

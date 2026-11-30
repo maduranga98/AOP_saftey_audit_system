@@ -15,7 +15,12 @@ const SCORE_CHIP: Record<string, string> = {
   na: 'bg-slate-100 text-slate-600',
 };
 
-/** Read-only audit: used by auditors now, and by area owners and the safety officer later. */
+/** Audits submitted before owner/manager became plain names stored them as name lists. */
+type Legacy = { ownerNames?: string[]; managerNames?: string[] };
+export const ownerOf = (a: AuditDoc) => a.ownerName ?? (a as unknown as Legacy).ownerNames?.join(', ') ?? '';
+export const managerOf = (a: AuditDoc) => a.managerName ?? (a as unknown as Legacy).managerNames?.join(', ') ?? '';
+
+/** Read-only audit for auditors and the safety officer. */
 export function AuditView({ audit }: { audit: AuditDoc }) {
   const { config } = useConfig();
   const band = bandOf(audit.pct, config?.bands);
@@ -47,11 +52,11 @@ export function AuditView({ audit }: { audit: AuditDoc }) {
           </div>
           <div>
             <dt className="text-xs text-slate-500">Area owner</dt>
-            <dd className="font-medium">{audit.ownerNames.join(', ') || '—'}</dd>
+            <dd className="font-medium">{ownerOf(audit) || '—'}</dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Area manager</dt>
-            <dd className="font-medium">{audit.managerNames.join(', ') || '—'}</dd>
+            <dd className="font-medium">{managerOf(audit) || '—'}</dd>
           </div>
         </dl>
         {audit.contractors.length > 0 && (

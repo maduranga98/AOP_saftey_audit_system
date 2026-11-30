@@ -99,7 +99,7 @@ export const registerSafetyOfficer = onCall(opts, async (req) => {
 /**
  * Safety officer adds a user.
  * - Safety officers (admin role) get an email + password account.
- * - Auditors and area owners/managers get an employee number + 6-digit PIN account.
+ * - Auditors get an employee number + 6-digit PIN account.
  */
 export const createUser = onCall(opts, async (req) => {
   const adminUid = requireAdmin(req);

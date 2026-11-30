@@ -7,7 +7,7 @@ import { PORTALS, ROLE_LABEL, type Person, type Portal, type Role } from '@/type
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader, cx } from '@/components/ui';
 import { CheckIcon, PlusIcon, SearchIcon } from '@/components/icons';
 
-const ROLES: Role[] = ['auditor', 'area', 'admin'];
+const ROLES: Role[] = ['auditor', 'admin'];
 const linkFor = (portal: Portal) => `${window.location.origin}${PORTALS[portal].path}`;
 const isEmailAccount = (p: Person) => Boolean(p.email);
 
@@ -131,7 +131,7 @@ function AddUserModal({ open, onClose, existing }: { open: boolean; onClose: () 
         await createUser({ name: name.trim(), roles, test, empNo: emp, pin: secret });
         login = emp;
       }
-      const portals = (['admin', 'audit', 'area'] as Portal[]).filter((p) => roles.includes(PORTALS[p].role));
+      const portals = (['admin', 'audit'] as Portal[]).filter((p) => roles.includes(PORTALS[p].role));
       setCreated({ name: name.trim(), login, portals });
     } catch (err) {
       setError(err instanceof Error && !(err as { code?: string }).code ? err.message : callableMessage(err));
@@ -372,10 +372,9 @@ export default function Users() {
         <h2 className="mb-2 text-sm font-semibold">Sign-in links</h2>
         <Card className="divide-y divide-slate-100">
           <CopyLink portal="audit" />
-          <CopyLink portal="area" />
           <CopyLink portal="admin" />
         </Card>
-        <p className="mt-2 text-xs text-slate-500">Auditors and area owners/managers use employee number + PIN. Safety officers use email + password.</p>
+        <p className="mt-2 text-xs text-slate-500">Auditors use employee number + PIN. Safety officers use email + password. Area owners and managers don't sign in: set their names on each sub-area.</p>
       </section>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -393,7 +392,7 @@ export default function Users() {
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState title={people.length ? 'No users match' : 'No users yet'} body={people.length ? undefined : 'Add auditors, area owners and managers.'} />
+        <EmptyState title={people.length ? 'No users match' : 'No users yet'} body={people.length ? undefined : 'Add auditors and other safety officers.'} />
       ) : (
         <Card className="overflow-hidden">
           <table className="w-full text-sm">

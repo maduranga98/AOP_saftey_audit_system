@@ -48,7 +48,14 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     return onSnapshot(
       doc(db, 'config', 'main'),
       (snap) => {
-        setConfig(snap.exists() ? ({ ...EMPTY, ...(snap.data() as Partial<ConfigMain>) } as ConfigMain) : EMPTY);
+        if (!snap.exists()) {
+          setConfig(EMPTY);
+        } else {
+          const data = { ...EMPTY, ...(snap.data() as Partial<ConfigMain>) } as ConfigMain;
+          // Setup imported before owner/manager became plain names has no name fields yet.
+          data.subAreas = data.subAreas.map((s) => ({ ...s, ownerName: s.ownerName ?? '', managerName: s.managerName ?? '' }));
+          setConfig(data);
+        }
         setFromCache(snap.metadata.fromCache);
         setError(null);
         setLoading(false);

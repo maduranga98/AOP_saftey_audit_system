@@ -282,8 +282,8 @@ export default function AuditForm() {
             </div>
             <p className="text-sm text-slate-600">
               {totals?.belowOneCount
-                ? `${totals.belowOneCount} corrective action${totals.belowOneCount === 1 ? '' : 's'} will be sent to the area owner and manager.`
-                : 'No findings. Nothing will be sent to the area owner.'}{' '}
+                ? `${totals.belowOneCount} corrective action${totals.belowOneCount === 1 ? '' : 's'} will be raised for the safety officer to follow up.`
+                : 'No findings. No corrective actions will be raised.'}{' '}
               You can't edit the audit after submitting.
             </p>
             {!navigator.onLine && <Alert tone="info">You're offline. The audit is kept on this device and uploads when there is signal.</Alert>}

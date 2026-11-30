@@ -1,21 +1,19 @@
-export type Role = 'admin' | 'auditor' | 'area';
-export type Portal = 'admin' | 'audit' | 'area';
+export type Role = 'admin' | 'auditor';
+export type Portal = 'admin' | 'audit';
 
 export const PORTALS: Record<Portal, { role: Role; title: string; path: string }> = {
   audit: { role: 'auditor', title: 'Auditor', path: '/audit' },
-  area: { role: 'area', title: 'Area owner / manager', path: '/area' },
   admin: { role: 'admin', title: 'Safety officer', path: '/admin' },
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
   admin: 'Safety officer',
   auditor: 'Auditor',
-  area: 'Area owner / manager',
 };
 
 /**
  * Directory entry kept in config/main so names resolve without extra reads.
- * Staff (auditors, area owners/managers) sign in with empNo + PIN; safety officers with email.
+ * Auditors sign in with empNo + PIN; safety officers with email.
  */
 export interface Person {
   uid: string;
@@ -46,8 +44,9 @@ export interface SubArea {
   areaId: string;
   name: string;
   order: number;
-  ownerIds: string[];
-  managerIds: string[];
+  /** Area owner and manager are names only: they do not sign in. */
+  ownerName: string;
+  managerName: string;
   contractors: ContractorLink[];
   active: boolean;
 }
@@ -132,11 +131,8 @@ export interface AuditDoc extends AuditTotals {
   auditorUid: string;
   auditorName: string;
   auditorEmpNo: string;
-  ownerIds: string[];
-  ownerNames: string[];
-  managerIds: string[];
-  managerNames: string[];
-  assigneeIds: string[];
+  ownerName: string;
+  managerName: string;
   contractors: { name: string; scope: string }[];
   items: AuditItem[];
   startedAt: number;
@@ -167,8 +163,11 @@ export interface ActionDoc {
   raisedBy: string;
   raisedByName: string;
   raisedAt?: unknown;
-  assigneeIds: string[];
+  /** Copied from the sub-area when raised. */
+  ownerName: string;
+  managerName: string;
   status: ActionStatus;
-  response?: { comment: string; photos: string[]; byUid: string; byName: string; at: unknown };
+  /** Recorded by the safety officer when closing. `fixedBy` is who did the work. */
+  response?: { comment: string; fixedBy: string; photos: string[]; byUid: string; byName: string; at: unknown };
   closedAt?: unknown;
 }

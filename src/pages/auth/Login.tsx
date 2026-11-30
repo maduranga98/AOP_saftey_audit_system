@@ -45,8 +45,8 @@ function Shell({ subtitle, children }: { subtitle: string; children: React.React
 
 /**
  * Safety officer link (/admin) signs in with email + password.
- * Auditor (/audit) and area owner/manager (/area) links sign in with employee number + PIN.
- * A safety officer who also audits can switch the staff links to email.
+ * The auditor link (/audit) signs in with employee number + PIN.
+ * A safety officer who also audits can switch the auditor link to email.
  */
 export default function Login({ portal }: { portal: Portal }) {
   const { user, roles, loading, signIn, signInWithEmail, sendPasswordReset, signOut } = useAuth();
