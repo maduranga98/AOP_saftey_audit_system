@@ -7,6 +7,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { appLink } from '@/lib/appUrl';
 import { emailToEmpNo, empNoToEmail, isPinAccountEmail } from '@/lib/identity';
 import type { Role } from '@/types';
 
@@ -87,7 +88,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return r;
       },
       async sendPasswordReset(email) {
-        await sendPasswordResetEmail(auth, email.trim().toLowerCase());
+        // After resetting, the email's "Continue" button brings them back to the safety officer sign-in.
+        // If the app's domain isn't in Firebase Auth's authorized domains yet, send the plain email.
+        const address = email.trim().toLowerCase();
+        try {
+          await sendPasswordResetEmail(auth, address, { url: appLink('/admin/login') });
+        } catch (e) {
+          const code = (e as { code?: string }).code;
+          if (code !== 'auth/unauthorized-continue-uri' && code !== 'auth/invalid-continue-uri') throw e;
+          await sendPasswordResetEmail(auth, address);
+        }
       },
       async signOut() {
         if (user) localStorage.removeItem(rolesKey(user.uid));
