@@ -20,6 +20,7 @@ export default function AdminOverview() {
   const observations = subAreas.reduce((n, s) => n + (checklists?.lists[s.id]?.filter((o) => o.active).length ?? 0), 0);
   const unassigned = subAreas.filter((s) => s.ownerIds.length === 0 && s.managerIds.length === 0);
   const byRole = (r: Role) => people.filter((p) => p.roles.includes(r)).length;
+  const testAccounts = people.filter((p) => p.test).length;
 
   return (
     <div>
@@ -40,6 +41,11 @@ export default function AdminOverview() {
           done={unassigned.length === 0}
           label={unassigned.length === 0 ? 'Every sub-area has an owner or manager' : `${unassigned.length} sub-areas have no owner or manager`}
           to="/admin/areas"
+        />
+        <SetupRow
+          done={testAccounts === 0}
+          label={testAccounts === 0 ? 'No test accounts active' : `${testAccounts} test account${testAccounts === 1 ? '' : 's'} still active — switch off before go-live`}
+          to="/admin/users"
         />
       </Card>
     </div>

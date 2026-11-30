@@ -124,7 +124,7 @@ export default function Login({ portal }: { portal: Portal }) {
           <Alert tone="info">
             No safety officer account exists yet.{' '}
             <Link to="/admin/setup" className="font-medium underline">
-              Run first-time setup
+              Create one with the setup code
             </Link>
           </Alert>
         )}
@@ -178,6 +178,13 @@ export default function Login({ portal }: { portal: Portal }) {
             </button>
           ) : (
             <p>Forgot your PIN? Ask the safety officer to reset it.</p>
+          )}
+          {portal === 'admin' && adminReady !== false && (
+            <p>
+              <Link to="/admin/setup" className="hover:underline">
+                New safety officer? Create an account with the setup code
+              </Link>
+            </p>
           )}
           {portal !== 'admin' && (
             <p>
