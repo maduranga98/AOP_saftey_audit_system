@@ -6,7 +6,7 @@ import { Input } from './ui';
 
 /** Area → sub-area tap list with search. Used by auditors to start an audit. */
 export function SubAreaPicker({ onPick }: { onPick: (s: SubArea) => void }) {
-  const { sortedAreas, subAreasOf, personById } = useConfig();
+  const { sortedAreas, subAreasOf } = useConfig();
   const [q, setQ] = useState('');
   const term = q.trim().toLowerCase();
 
@@ -24,7 +24,6 @@ export function SubAreaPicker({ onPick }: { onPick: (s: SubArea) => void }) {
     [sortedAreas, subAreasOf, term],
   );
 
-  const names = (ids: string[]) => ids.map((id) => personById.get(id)?.name).filter(Boolean).join(', ');
 
   return (
     <div className="space-y-4">
@@ -38,14 +37,14 @@ export function SubAreaPicker({ onPick }: { onPick: (s: SubArea) => void }) {
           <h3 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{area.name}</h3>
           <div className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
             {subs.map((s) => {
-              const owners = names(s.ownerIds);
-              const managers = names(s.managerIds);
+              const owners = s.ownerName;
+              const managers = s.managerName;
               return (
                 <button key={s.id} onClick={() => onPick(s)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-slate-50 active:bg-slate-100">
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">{s.name}</div>
                     <div className="truncate text-xs text-slate-500">
-                      {owners || managers ? [owners && `Owner: ${owners}`, managers && `Manager: ${managers}`].filter(Boolean).join(' · ') : 'Owner and manager not assigned'}
+                      {owners || managers ? [owners && `Owner: ${owners}`, managers && `Manager: ${managers}`].filter(Boolean).join(' · ') : 'Owner and manager not set'}
                     </div>
                   </div>
                   <ChevronRightIcon className="shrink-0 text-slate-400" />

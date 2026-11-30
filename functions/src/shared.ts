@@ -10,10 +10,10 @@ export const auth = getAuth();
 export const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || '(default)';
 export const db = DATABASE_ID === '(default)' ? getFirestore() : getFirestore(DATABASE_ID);
 
-export type Role = 'admin' | 'auditor' | 'area';
-export const ROLES: Role[] = ['admin', 'auditor', 'area'];
+export type Role = 'admin' | 'auditor';
+export const ROLES: Role[] = ['admin', 'auditor'];
 
-/** Directory entry. Staff accounts have an empNo (PIN sign-in); safety officers have an email. */
+/** Directory entry. Auditors have an empNo (PIN sign-in); safety officers have an email. */
 export interface Person {
   uid: string;
   empNo: string;

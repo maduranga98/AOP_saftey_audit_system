@@ -4,11 +4,10 @@ import { PORTALS, type Portal } from '@/types';
 import { ChevronRightIcon, ShieldIcon } from '@/components/icons';
 import { FullScreenSpinner } from '@/components/ui';
 
-const ORDER: Portal[] = ['audit', 'area', 'admin'];
+const ORDER: Portal[] = ['audit', 'admin'];
 const BLURB: Record<Portal, string> = {
   audit: 'Score sub-areas against the AOP checklist',
-  area: 'See findings for your areas and close actions',
-  admin: 'Dashboard, setup, users and exports',
+  admin: 'Audits, corrective actions, setup and users',
 };
 
 /** Root page. Users normally arrive through their own link; this lists the links. */

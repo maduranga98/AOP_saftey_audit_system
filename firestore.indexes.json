@@ -47,43 +47,11 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "assigneeIds",
-          "arrayConfig": "CONTAINS"
-        },
-        {
           "fieldPath": "status",
           "order": "ASCENDING"
         },
         {
           "fieldPath": "raisedAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "actions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "status",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "raisedAt",
-          "order": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "audits",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "assigneeIds",
-          "arrayConfig": "CONTAINS"
-        },
-        {
-          "fieldPath": "month",
           "order": "DESCENDING"
         }
       ]

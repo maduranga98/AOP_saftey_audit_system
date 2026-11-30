@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { useConfig } from '@/contexts/ConfigContext';
 import { copyObservations, nextObservationId, saveObservations, updateSubArea } from '@/lib/configWrites';
 import type { ContractorLink, Observation, SubArea } from '@/types';
-import { PeoplePicker } from '@/components/PeoplePicker';
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, cx } from '@/components/ui';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@/components/icons';
 
@@ -80,33 +79,31 @@ function DetailsSection({ sub }: { sub: SubArea }) {
 }
 
 function PeopleSection({ sub }: { sub: SubArea }) {
-  const { config } = useConfig();
-  const candidates = useMemo(() => (config?.people ?? []).filter((p) => p.active && p.roles.includes('area')).sort((a, b) => a.name.localeCompare(b.name)), [config]);
-  const [owners, setOwners] = useState(sub.ownerIds);
-  const [managers, setManagers] = useState(sub.managerIds);
+  const [owner, setOwner] = useState(sub.ownerName);
+  const [manager, setManager] = useState(sub.managerName);
   const saver = useSaver();
-  const dirty = owners.join() !== sub.ownerIds.join() || managers.join() !== sub.managerIds.join();
-  const empty = 'No area owners or managers yet. Add them on the Users page.';
+  const clean = (v: string) => v.trim().replace(/\s+/g, ' ');
+  const dirty = clean(owner) !== sub.ownerName || clean(manager) !== sub.managerName;
 
   return (
     <Section
       title="Area owner and manager"
-      hint="They receive this sub-area's corrective actions. Changing them moves open actions to the new people."
+      hint="Names only: they don't sign in. Shown on every audit and corrective action for this sub-area."
       footer={
         <>
           {saver.status}
-          <Button disabled={!dirty} loading={saver.busy} onClick={() => saver.run(() => updateSubArea(sub.id, { ownerIds: owners, managerIds: managers }))}>
+          <Button disabled={!dirty} loading={saver.busy} onClick={() => saver.run(() => updateSubArea(sub.id, { ownerName: clean(owner), managerName: clean(manager) }))}>
             Save
           </Button>
         </>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Area owners">
-          <PeoplePicker people={candidates} value={owners} onChange={setOwners} empty={empty} />
+        <Field label="Area owner">
+          <Input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="Full name" maxLength={80} />
         </Field>
-        <Field label="Area managers">
-          <PeoplePicker people={candidates} value={managers} onChange={setManagers} empty={empty} />
+        <Field label="Area manager">
+          <Input value={manager} onChange={(e) => setManager(e.target.value)} placeholder="Full name" maxLength={80} />
         </Field>
       </div>
     </Section>
@@ -279,7 +276,7 @@ export default function SubAreaEditor() {
       </div>
       {/* key: reset local edits when another admin saves the same sub-area */}
       <DetailsSection key={`d-${sub.name}-${sub.areaId}`} sub={sub} />
-      <PeopleSection key={`p-${sub.ownerIds.join()}-${sub.managerIds.join()}`} sub={sub} />
+      <PeopleSection key={`p-${sub.ownerName}-${sub.managerName}`} sub={sub} />
       <ContractorsSection key={`c-${JSON.stringify(sub.contractors)}`} sub={sub} />
       <ObservationsSection sub={sub} />
     </div>

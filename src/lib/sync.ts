@@ -73,12 +73,12 @@ async function processItem(item: OutboxItem): Promise<void> {
     return;
   }
 
-  const { actionId, comment, photos, byName } = item.payload;
+  const { actionId, comment, fixedBy, photos, byName } = item.payload;
   const current = await serverDoc(`actions/${actionId}`);
-  if (current?.status === 'closed') return;
+  if (current && current.status !== 'open') return;
   await updateDoc(doc(db, 'actions', actionId), {
     status: 'closed',
-    response: { comment, photos, byUid: item.uid, byName, at: serverTimestamp() },
+    response: { comment, fixedBy: fixedBy ?? '', photos, byUid: item.uid, byName, at: serverTimestamp() },
     closedAt: serverTimestamp(),
   });
 }

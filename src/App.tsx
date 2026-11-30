@@ -15,9 +15,7 @@ const AuditHome = lazy(() => import('@/pages/audit/AuditHome'));
 const SubAreaStart = lazy(() => import('@/pages/audit/SubAreaStart'));
 const AuditForm = lazy(() => import('@/pages/audit/AuditForm'));
 const AuditDetail = lazy(() => import('@/pages/audit/AuditDetail'));
-const AreaHome = lazy(() => import('@/pages/area/AreaHome'));
-const ActionDetail = lazy(() => import('@/pages/area/ActionDetail'));
-const ClosedActions = lazy(() => import('@/pages/area/ClosedActions'));
+const ActionDetail = lazy(() => import('@/pages/admin/ActionDetail'));
 const AdminOverview = lazy(() => import('@/pages/admin/AdminOverview'));
 const Areas = lazy(() => import('@/pages/admin/Areas'));
 const Users = lazy(() => import('@/pages/admin/Users'));
@@ -64,23 +62,8 @@ export default function App() {
                 }
               />
 
-              <Route path="/area/login" element={<Login portal="area" />} />
-              <Route
-                path="/area/*"
-                element={
-                  <RequireRole portal="area">
-                    <AppShell portal="area">
-                      <Routes>
-                        <Route index element={<AreaHome />} />
-                        <Route path="action/:actionId" element={<ActionDetail />} />
-                        <Route path="closed" element={<ClosedActions />} />
-                        <Route path="audit/:auditId" element={<AuditDetail backTo="/area" />} />
-                        <Route path="*" element={<Navigate to="/area" replace />} />
-                      </Routes>
-                    </AppShell>
-                  </RequireRole>
-                }
-              />
+              {/* The area owner/manager link was removed: owners and managers are names only. */}
+              <Route path="/area/*" element={<Navigate to="/" replace />} />
 
               <Route path="/admin/login" element={<Login portal="admin" />} />
               <Route path="/admin/setup" element={<Setup />} />
@@ -94,7 +77,7 @@ export default function App() {
                         <Route path="audits" element={<Audits />} />
                         <Route path="audits/:auditId" element={<AdminAuditDetail />} />
                         <Route path="actions" element={<Actions />} />
-                        <Route path="actions/:actionId" element={<ActionDetail base="/admin" />} />
+                        <Route path="actions/:actionId" element={<ActionDetail />} />
                         <Route path="areas" element={<Areas />} />
                         <Route path="areas/:subAreaId" element={<SubAreaEditor />} />
                         <Route path="settings" element={<Settings />} />

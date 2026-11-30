@@ -177,8 +177,6 @@
       "areaId": "crusher",
       "name": "Crusher 1",
       "order": 1,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
@@ -189,15 +187,15 @@
           "scope": "Material heap covering"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "contractor-yard",
       "areaId": "contractor-yard",
       "name": "Contractor yard",
       "order": 2,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "dm",
@@ -220,15 +218,15 @@
           "scope": ""
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "crusher-2",
       "areaId": "crusher",
       "name": "Crusher 2",
       "order": 3,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
@@ -239,15 +237,15 @@
           "scope": "Material heap covering"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "crusher-other",
       "areaId": "crusher",
       "name": "Crusher other",
       "order": 4,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-machinery",
@@ -258,75 +256,75 @@
           "scope": "Material heap covering"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "raw-mill-1",
       "areaId": "raw-mill",
       "name": "Raw mill 1",
       "order": 5,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Raw mill operation: hopper chute cleaning, feeding, silo batch dropping, laterite feeding, area cleaning"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "raw-mill-2",
       "areaId": "raw-mill",
       "name": "Raw mill 2",
       "order": 6,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Raw mill operation: hopper chute cleaning, feeding, silo batch dropping, laterite feeding, area cleaning"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "kiln-1",
       "areaId": "kiln",
       "name": "Kiln 1",
       "order": 7,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "sanu",
           "scope": "Labour supply for kiln, coal mill and PH cleaning"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "kiln-2",
       "areaId": "kiln",
       "name": "Kiln 2",
       "order": 8,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "sanu",
           "scope": "Labour supply for kiln, coal mill and PH cleaning"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "coal-ar-feeding",
       "areaId": "coal-ar-feeding",
       "name": "Coal & AR feeding",
       "order": 9,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aponsu",
@@ -337,15 +335,15 @@
           "scope": "Coal heaping, feeding, material handling, tractor for kiln/coal mill transport"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "roller-press",
       "areaId": "roller-press",
       "name": "Roller press",
       "order": 10,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-machinery",
@@ -356,135 +354,135 @@
           "scope": "Cleaning of roller press area"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "cement-mill",
       "areaId": "cement-mill",
       "name": "Cement mill",
       "order": 11,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Cleaning of cement mill areas"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "cement-silos-belt",
       "areaId": "cement-silos-belt",
       "name": "Cement silos & belt",
       "order": 12,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Cleaning of silo top area and belt"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "gantry-yard-crane",
       "areaId": "gantry-yard-crane",
       "name": "Gantry yard & crane",
       "order": 13,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Overhead crane and gantry yard"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "pack-house-1",
       "areaId": "pack-house",
       "name": "Pack house 1",
       "order": 14,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Packhouse operation manpower"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "pack-house-2",
       "areaId": "pack-house",
       "name": "Pack house 2",
       "order": 15,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Packhouse operation manpower"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "pack-house-other-1",
       "areaId": "pack-house",
       "name": "Pack house other 1",
       "order": 16,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Packhouse operation manpower"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "pack-house-other-2",
       "areaId": "pack-house",
       "name": "Pack house other 2",
       "order": 17,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Packhouse operation manpower"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "palletizer-warehouse",
       "areaId": "palletizer-warehouse",
       "name": "Palletizer warehouse",
       "order": 18,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-machinery",
           "scope": "Heavy machinery supply"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "mechanical-workshop",
       "areaId": "mechanical-workshop",
       "name": "Mechanical Workshop",
       "order": 19,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "dn",
@@ -503,30 +501,30 @@
           "scope": "Ad hoc labour supply"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "electrical-workshop-own",
       "areaId": "electrical-workshop",
       "name": "Electrical Workshop (Own)",
       "order": 20,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "ranaweera-electrical",
           "scope": "Electricians supply (ad hoc)"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "electrical-workshop-tpe",
       "areaId": "electrical-workshop",
       "name": "Electrical Workshop (TPE)",
       "order": 21,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "ranaweera-electrical",
@@ -537,25 +535,25 @@
           "scope": "AC maintenance"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "shift-room",
       "areaId": "shift-room",
       "name": "Shift room",
       "order": 22,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "lsrt-1",
       "areaId": "lsrt",
       "name": "LSRT 1",
       "order": 23,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aplwa",
@@ -566,15 +564,15 @@
           "scope": "Transport for rail track maintenance, rail wagon repairing"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "lsrt-2",
       "areaId": "lsrt",
       "name": "LSRT 2",
       "order": 24,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aplwa",
@@ -585,25 +583,25 @@
           "scope": "Transport for rail track maintenance, rail wagon repairing"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "maintenance-stores",
       "areaId": "maintenance-stores",
       "name": "Maintenance Stores",
       "order": 25,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "main-stores",
       "areaId": "main-stores",
       "name": "Main stores",
       "order": 26,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
@@ -618,15 +616,15 @@
           "scope": "Stores management"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "pump-house",
       "areaId": "pump-house",
       "name": "Pump house",
       "order": 27,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "dilrukshi-enterprises",
@@ -637,135 +635,135 @@
           "scope": "Repairs: pump house, plant water line, airline, Mee Oya pump station"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "training-center",
       "areaId": "training-center",
       "name": "Training center",
       "order": 28,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aplwa",
           "scope": "Ad hoc labour supply"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "cement-lab",
       "areaId": "cement-lab",
       "name": "Cement Lab",
       "order": 29,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Courier, chemical and physical lab helpers, site lab housekeeping"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "site-lab",
       "areaId": "site-lab",
       "name": "Site lab",
       "order": 30,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "tasma-man-power",
           "scope": "Courier, chemical and physical lab helpers, site lab housekeeping"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "transport-parking-area",
       "areaId": "transport-parking-area",
       "name": "Transport parking area",
       "order": 31,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "east-west-transport",
           "scope": "Employee pool transport"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "changing-rooms",
       "areaId": "changing-rooms",
       "name": "Changing rooms",
       "order": 32,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aplwa",
           "scope": "Gardening, housekeeping and janitorial"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "medical-center",
       "areaId": "medical-center",
       "name": "Medical Center",
       "order": 33,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "patric-holdings",
           "scope": ""
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "main-canteen",
       "areaId": "main-canteen",
       "name": "Main canteen",
       "order": 34,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "catamaran-food-services-pvt-ltd",
           "scope": "Food supply"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "scrap-yard",
       "areaId": "scrap-yard",
       "name": "Scrap yard",
       "order": 35,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "kumari",
           "scope": ""
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "shredder-area",
       "areaId": "shredder-area",
       "name": "Shredder area",
       "order": 36,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aponsu",
@@ -784,15 +782,15 @@
           "scope": "AFR supervisor"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "oil-unloading-bay",
       "areaId": "oil-unloading-bay",
       "name": "Oil unloading bay",
       "order": 37,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aponsu",
@@ -803,15 +801,15 @@
           "scope": "AFR supervisors, oil unloading, feeding, solvent feeding"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "ali-yard",
       "areaId": "ali-yard",
       "name": "Ali yard",
       "order": 38,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "sm-eco",
@@ -842,72 +840,74 @@
           "scope": "AFR supervisors"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "in-front-of-plant",
       "areaId": "in-front-of-plant",
       "name": "In front of plant",
       "order": 39,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "csd",
           "scope": "Security"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "general-administrative-area",
       "areaId": "general-administrative-area",
       "name": "General administrative area",
       "order": 40,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aplwa",
           "scope": "Gardening, housekeeping and janitorial"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "project-office",
       "areaId": "project-office",
       "name": "Project office",
       "order": 41,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [
         {
           "contractorId": "aplwa",
           "scope": "Tea maker"
         }
       ],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "old-electrical-room",
       "areaId": "old-electrical-room",
       "name": "Old electrical room",
       "order": 42,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     },
     {
       "id": "main-electrical-sub",
       "areaId": "main-electrical-sub",
       "name": "Main Electrical Sub",
       "order": 43,
-      "ownerIds": [],
-      "managerIds": [],
       "contractors": [],
-      "active": true
+      "active": true,
+      "ownerName": "",
+      "managerName": ""
     }
   ],
   "contractors": [

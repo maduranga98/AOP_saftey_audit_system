@@ -31,7 +31,7 @@ export async function pendingResponsePhotos(actionId: string): Promise<string[]>
 }
 
 /** Queues the response; it uploads photos, then closes the action, when there is signal. */
-export async function enqueueResponse(uid: string, byName: string, action: ActionDoc, comment: string, photos: string[]): Promise<void> {
+export async function enqueueResponse(uid: string, byName: string, action: ActionDoc, comment: string, fixedBy: string, photos: string[]): Promise<void> {
   const id = responseDraftId(action.id);
   await localDb.transaction('rw', localDb.outbox, localDb.photos, async () => {
     await localDb.outbox.put({
@@ -41,7 +41,7 @@ export async function enqueueResponse(uid: string, byName: string, action: Actio
       attempts: 0,
       kind: 'action-response',
       label: `${action.subAreaName} · item ${action.obsNo}`,
-      payload: { actionId: action.id, comment: comment.trim(), photos, byName },
+      payload: { actionId: action.id, comment: comment.trim(), fixedBy: fixedBy.trim(), photos, byName },
     });
     await localDb.photos.where('draftId').equals(id).modify({ draftId: null, outboxId: id });
   });

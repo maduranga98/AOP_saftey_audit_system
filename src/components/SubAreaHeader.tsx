@@ -3,8 +3,7 @@ import type { SubArea } from '@/types';
 
 /** Who and what a sub-area covers: shown at the top of audits and area screens. */
 export function SubAreaHeader({ subArea }: { subArea: SubArea }) {
-  const { areaById, personById, contractorById } = useConfig();
-  const names = (ids: string[]) => ids.map((id) => personById.get(id)?.name ?? 'Unknown').join(', ') || 'Not assigned';
+  const { areaById, contractorById } = useConfig();
 
   return (
     <div className="space-y-3">
@@ -15,11 +14,11 @@ export function SubAreaHeader({ subArea }: { subArea: SubArea }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <div>
           <dt className="text-xs text-slate-500">Area owner</dt>
-          <dd className="font-medium">{names(subArea.ownerIds)}</dd>
+          <dd className="font-medium">{subArea.ownerName || '—'}</dd>
         </div>
         <div>
           <dt className="text-xs text-slate-500">Area manager</dt>
-          <dd className="font-medium">{names(subArea.managerIds)}</dd>
+          <dd className="font-medium">{subArea.managerName || '—'}</dd>
         </div>
         <div className="col-span-2">
           <dt className="text-xs text-slate-500">Contractors</dt>

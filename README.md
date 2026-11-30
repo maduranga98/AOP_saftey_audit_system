@@ -1,8 +1,9 @@
 # AOP Safety Audit
 
 Area Ownership Program safety audits for one cement plant. Auditors score each sub-area monthly on a
-0–1 scale with remarks and photos. Area owners and managers close findings with photo proof. The safety
-officer manages setup, users, the dashboard and Excel exports.
+0–1 scale with remarks and photos. Every score below 1 becomes a corrective action, which the safety
+officer closes with what was done, who fixed it and photo proof. The safety officer also manages setup,
+users, the dashboard and Excel exports.
 
 Web app (installable PWA, works offline) · React + TypeScript + Tailwind · Firebase (Auth, Firestore,
 Storage, Functions, Hosting).
@@ -12,16 +13,17 @@ Storage, Functions, Hosting).
 | Link | Who | Role claim |
 | --- | --- | --- |
 | `/audit` | Auditors | `auditor` |
-| `/area` | Area owners and managers | `area` |
 | `/admin` | Safety officer | `admin` |
 
 - **Safety officers** sign in at `/admin` with **email + password** (Forgot password sends a reset email).
-- **Auditors and area owners/managers** sign in at their own link with **employee number + 6-digit PIN**.
+- **Auditors** sign in at `/audit` with **employee number + 6-digit PIN**.
   Behind the scenes `EMP1024` is the Firebase Auth user `emp1024@aop.internal`.
 - There is no open sign-up. **Safety officer accounts** are created at `/admin/setup` with the setup code,
   as many times as needed (test accounts, the real safety officer, a replacement). Signed-in safety
   officers add everyone else (and other safety officers) on the Users page, which also has copyable
   sign-in links to send to staff.
+- **Area owners and managers do not sign in.** Their names are typed on each sub-area (Areas → sub-area)
+  and copied onto every audit and corrective action.
 - Any account can be marked **Test**. The Overview flags test accounts still active so they can be
   switched off before go-live.
 
@@ -33,7 +35,7 @@ src/
   lib/          firebase init, identity, scoring, callables, local IndexedDB (drafts/outbox)
   components/   AppShell, SyncBar, RequireRole, pickers, UI kit
   pages/        audit/, area/, admin/, auth/
-functions/src/  Cloud Functions: registerSafetyOfficer, createUser, updateUser, resetCredential, onConfigMainUpdated, onAuditVoided
+functions/src/  Cloud Functions: registerSafetyOfficer, createUser, updateUser, resetCredential, onAuditVoided
 scripts/seed.mjs  import of plant setup (+ optional safety officer)
 seed/aop-seed.json  areas, sub-areas, contractors, observations from the current workbook
 firestore.rules, storage.rules, firestore.indexes.json
@@ -138,7 +140,7 @@ VITE_USE_EMULATORS=true npm run dev
 
 - [x] **1. Foundation** — auth, roles, links, rules, user functions, PWA shell, workbook import, owner/manager assignment
 - [x] **2. Auditor app** — scoring form, device drafts, photo compression, outbox sync
-- [x] **3. Area owner / manager** — open actions, photo proof, audit view
+- [x] **3. Corrective actions** — one per score below 1, closed by the safety officer with photo proof
 - [x] **4. Safety officer admin** — observation and contractor editor, audit list, view and share
 - [ ] **5. Dashboard and export** — summary functions, charts, Excel export in the current layout
 - [ ] **6. Site test and handover**

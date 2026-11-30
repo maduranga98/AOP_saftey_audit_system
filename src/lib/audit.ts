@@ -2,7 +2,7 @@ import { localDb, type AuditSubmission } from './localdb';
 import { dateKey, monthKey } from './dates';
 import type { ActionDoc, AuditDoc, AuditDraft, AuditItem, AuditTotals, ConfigMain } from '@/types';
 
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 
 export type ItemProblem = 'score' | 'remark';
 
@@ -44,9 +44,7 @@ export function buildSubmission(draft: AuditDraft, config: ConfigMain, auditor: 
   const sub = config.subAreas.find((s) => s.id === draft.subAreaId);
   if (!sub) throw new Error('This sub-area no longer exists. Ask the safety officer.');
   const area = config.areas.find((a) => a.id === sub.areaId);
-  const person = (uid: string) => config.people.find((p) => p.uid === uid)?.name ?? 'Unknown';
   const contractor = (id: string) => config.contractors.find((c) => c.id === id)?.name ?? id;
-  const assigneeIds = [...new Set([...sub.ownerIds, ...sub.managerIds])];
   const now = new Date();
 
   const items = draft.items.map((i) => ({ ...i, remark: i.remark.trim() }));
@@ -61,11 +59,8 @@ export function buildSubmission(draft: AuditDraft, config: ConfigMain, auditor: 
     auditorUid: auditor.uid,
     auditorName: auditor.name,
     auditorEmpNo: auditor.empNo,
-    ownerIds: sub.ownerIds,
-    ownerNames: sub.ownerIds.map(person),
-    managerIds: sub.managerIds,
-    managerNames: sub.managerIds.map(person),
-    assigneeIds,
+    ownerName: sub.ownerName ?? '',
+    managerName: sub.managerName ?? '',
     contractors: sub.contractors.map((c) => ({ name: contractor(c.contractorId), scope: c.scope })),
     items,
     ...computeTotals(items),
@@ -92,7 +87,8 @@ export function buildSubmission(draft: AuditDraft, config: ConfigMain, auditor: 
       photos: i.photos,
       raisedBy: auditor.uid,
       raisedByName: auditor.name,
-      assigneeIds,
+      ownerName: audit.ownerName,
+      managerName: audit.managerName,
       status: 'open',
     }));
 

@@ -9,6 +9,8 @@ export interface AuditSubmission {
 export interface ActionResponseSubmission {
   actionId: string;
   comment: string;
+  /** Who did the fix (usually the area owner or a contractor). */
+  fixedBy: string;
   photos: string[];
   byName: string;
 }
