@@ -24,6 +24,8 @@ export interface Person {
   name: string;
   roles: Role[];
   active: boolean;
+  /** Test account: badge in the Users list so it can be switched off before go-live. */
+  test?: boolean;
 }
 
 export interface Area {

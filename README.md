@@ -18,9 +18,12 @@ Storage, Functions, Hosting).
 - **Safety officers** sign in at `/admin` with **email + password** (Forgot password sends a reset email).
 - **Auditors and area owners/managers** sign in at their own link with **employee number + 6-digit PIN**.
   Behind the scenes `EMP1024` is the Firebase Auth user `emp1024@aop.internal`.
-- There is no public sign-up. The **first safety officer** is created once at `/admin/setup` with a setup
-  code; after that, safety officers add every other user (including other safety officers) on the Users
-  page, which also has copyable sign-in links to send to staff.
+- There is no open sign-up. **Safety officer accounts** are created at `/admin/setup` with the setup code,
+  as many times as needed (test accounts, the real safety officer, a replacement). Signed-in safety
+  officers add everyone else (and other safety officers) on the Users page, which also has copyable
+  sign-in links to send to staff.
+- Any account can be marked **Test**. The Overview flags test accounts still active so they can be
+  switched off before go-live.
 
 ## Project layout
 
@@ -30,8 +33,8 @@ src/
   lib/          firebase init, identity, scoring, callables, local IndexedDB (drafts/outbox)
   components/   AppShell, SyncBar, RequireRole, pickers, UI kit
   pages/        audit/, area/, admin/, auth/
-functions/src/  Cloud Functions: setupFirstAdmin, createUser, updateUser, resetCredential, onConfigMainUpdated, onAuditVoided
-scripts/seed.mjs  one-time import of plant setup + first safety officer
+functions/src/  Cloud Functions: registerSafetyOfficer, createUser, updateUser, resetCredential, onConfigMainUpdated, onAuditVoided
+scripts/seed.mjs  import of plant setup (+ optional safety officer)
 seed/aop-seed.json  areas, sub-areas, contractors, observations from the current workbook
 firestore.rules, storage.rules, firestore.indexes.json
 ```
@@ -90,9 +93,13 @@ Actions) with the values from `.env`: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AU
 firebase deploy --only firestore,storage,functions
 ```
 
-On the first functions deploy the CLI asks for **`ADMIN_SETUP_CODE`**: choose a one-time code (e.g. 12
-random characters). It is saved in `functions/.env.<project-id>` (git-ignored) and is needed once, at
-`/admin/setup`.
+On the first functions deploy the CLI asks for **`ADMIN_SETUP_CODE`**: choose a code of **at least 12
+characters**. It is saved in `functions/.env.<project-id>` (git-ignored). Anyone with it can create a
+safety officer account at `/admin/setup`, so keep it private. After 10 wrong codes in an hour the page
+locks for the rest of the hour.
+
+To change the code (e.g. at handover), edit `functions/.env.<project-id>` and run
+`firebase deploy --only functions`.
 
 ### 4. Import the plant setup
 
@@ -106,11 +113,11 @@ npm run seed -- --project <project-id> --database aop-safety-audit-system
 
 Re-running is safe: existing setup is skipped unless you pass `--force`.
 
-### 5. Create the first safety officer
+### 5. Create safety officer accounts
 
-Open `https://<your-site>/admin/setup`, enter name, email, password and the setup code. The page closes
-for good once the first safety officer exists. (Alternatively pass `--admin-email`, `--admin-name` and
-`--admin-password` to the seed script.)
+Open `https://<your-site>/admin/setup`, enter name, email, password and the setup code. Tick **Test
+account** for your own testing logins. Repeat for the real safety officer. (Alternatively pass
+`--admin-email`, `--admin-name` and `--admin-password` to the seed script.)
 
 ### 6. Run and deploy the app
 

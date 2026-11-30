@@ -21,6 +21,8 @@ export interface Person {
   name: string;
   roles: Role[];
   active: boolean;
+  /** Test account: shown with a badge so it can be switched off before go-live. */
+  test?: boolean;
 }
 
 export const EMAIL_DOMAIN = 'aop.internal';

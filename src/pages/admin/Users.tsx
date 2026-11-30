@@ -86,6 +86,7 @@ function AddUserModal({ open, onClose, existing }: { open: boolean; onClose: () 
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [test, setTest] = useState(false);
   const [created, setCreated] = useState<{ name: string; login: string; portals: Portal[] } | null>(null);
   const emailAccount = roles.includes('admin');
 
@@ -96,6 +97,7 @@ function AddUserModal({ open, onClose, existing }: { open: boolean; onClose: () 
     setEmail('');
     setSecret('');
     setConfirm('');
+    setTest(false);
     setError(null);
     setCreated(null);
   };
@@ -119,14 +121,14 @@ function AddUserModal({ open, onClose, existing }: { open: boolean; onClose: () 
         if (!isValidEmail(em)) throw new Error('Enter a valid email address.');
         if (existing.some((p) => p.email === em)) throw new Error('A user with this email already exists.');
         if (secret.length < MIN_PASSWORD) throw new Error(`Password must be at least ${MIN_PASSWORD} characters.`);
-        await createUser({ name: name.trim(), roles, email: em, password: secret });
+        await createUser({ name: name.trim(), roles, test, email: em, password: secret });
         login = em;
       } else {
         const emp = normalizeEmpNo(empNo);
         if (!isValidEmpNo(emp)) throw new Error('Employee number: 2–20 letters, digits or dashes.');
         if (existing.some((p) => p.empNo === emp)) throw new Error('A user with this employee number already exists.');
         if (!isValidPin(secret)) throw new Error(`PIN must be ${PIN_LENGTH} digits.`);
-        await createUser({ name: name.trim(), roles, empNo: emp, pin: secret });
+        await createUser({ name: name.trim(), roles, test, empNo: emp, pin: secret });
         login = emp;
       }
       const portals = (['admin', 'audit', 'area'] as Portal[]).filter((p) => roles.includes(PORTALS[p].role));
@@ -197,6 +199,10 @@ function AddUserModal({ open, onClose, existing }: { open: boolean; onClose: () 
         )}
         <SecretFields kind={emailAccount ? 'password' : 'pin'} value={secret} confirm={confirm} setValue={setSecret} setConfirm={setConfirm} />
         {emailAccount && <p className="text-xs text-slate-500">They can change it with "Forgot password" on the sign-in page.</p>}
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
+          Test account (switch off before go-live)
+        </label>
       </form>
     </Modal>
   );
@@ -205,6 +211,7 @@ function AddUserModal({ open, onClose, existing }: { open: boolean; onClose: () 
 function EditUserModal({ person, onClose, isSelf }: { person: Person; onClose: () => void; isSelf: boolean }) {
   const [name, setName] = useState(person.name);
   const [roles, setRoles] = useState<Role[]>(person.roles);
+  const [test, setTest] = useState(Boolean(person.test));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<'save' | 'active' | null>(null);
   const emailAccount = isEmailAccount(person);
@@ -226,7 +233,7 @@ function EditUserModal({ person, onClose, isSelf }: { person: Person; onClose: (
     e.preventDefault();
     if (name.trim().length < 2) return setError('Enter the full name.');
     if (roles.length === 0) return setError('Pick at least one role.');
-    void run('save', () => updateUser({ uid: person.uid, name: name.trim(), roles }));
+    void run('save', () => updateUser({ uid: person.uid, name: name.trim(), roles, test }));
   };
 
   return (
@@ -266,6 +273,10 @@ function EditUserModal({ person, onClose, isSelf }: { person: Person; onClose: (
         >
           <RolePicker value={roles} onChange={setRoles} lockAdmin={isSelf} disableAdmin={!emailAccount} />
         </Field>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
+          Test account
+        </label>
         {!person.active && <Alert tone="info">This account is switched off. The user cannot sign in.</Alert>}
       </form>
     </Modal>
@@ -329,7 +340,7 @@ export default function Users() {
   const { uid } = useAuth();
   const { config } = useConfig();
   const [q, setQ] = useState('');
-  const [roleFilter, setRoleFilter] = useState<Role | 'all'>('all');
+  const [roleFilter, setRoleFilter] = useState<Role | 'all' | 'test'>('all');
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Person | null>(null);
   const [resetting, setResetting] = useState<Person | null>(null);
@@ -339,7 +350,7 @@ export default function Users() {
   const rows = useMemo(
     () =>
       [...people]
-        .filter((p) => roleFilter === 'all' || p.roles.includes(roleFilter))
+        .filter((p) => roleFilter === 'all' || (roleFilter === 'test' ? p.test : p.roles.includes(roleFilter)))
         .filter((p) => !term || p.name.toLowerCase().includes(term) || p.empNo.toLowerCase().includes(term) || (p.email ?? '').includes(term))
         .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name)),
     [people, roleFilter, term],
@@ -372,11 +383,12 @@ export default function Users() {
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width={18} height={18} />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, employee number or email" className="pl-10" />
         </div>
-        <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | 'all')} className="h-10 rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300">
+        <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | 'all' | 'test')} className="h-10 rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300">
           <option value="all">All roles</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>{ROLE_LABEL[r]}</option>
           ))}
+          <option value="test">Test accounts</option>
         </select>
       </div>
 
@@ -397,7 +409,9 @@ export default function Users() {
               {rows.map((p) => (
                 <tr key={p.uid} className={p.active ? '' : 'text-slate-400'}>
                   <td className="px-4 py-3">
-                    <div className="font-medium">{p.name}</div>
+                    <div className="font-medium">
+                      {p.name} {p.test && <Badge className="ml-1 bg-violet-50 text-violet-700 ring-violet-600/20">Test</Badge>}
+                    </div>
                     <div className="text-xs text-slate-500 sm:hidden">{p.email ?? p.empNo}</div>
                     {!p.active && <Badge className="mt-1 bg-slate-100 text-slate-500 ring-slate-400/20">Switched off</Badge>}
                   </td>
