@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { appLink } from '@/lib/appUrl';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ActionDoc, AuditDoc } from '@/types';
 import { AuditView } from '@/components/AuditView';
@@ -78,7 +79,7 @@ export default function AdminAuditDetail() {
   if (audit === null) return <EmptyState title="Audit not found" action={<Link to="/admin/audits" className="text-sm font-medium underline">Back to audits</Link>} />;
 
   const share = async () => {
-    const url = `${window.location.origin}/admin/audits/${audit.id}`;
+    const url = appLink(`/admin/audits/${audit.id}`);
     const title = `${audit.subAreaName} audit`;
     if (navigator.share) {
       try {

@@ -27,6 +27,7 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
           VITE_FIRESTORE_DATABASE_ID: aop-safety-audit-system
           VITE_FUNCTIONS_REGION: asia-south1
+          VITE_APP_URL: https://safety-audit-app.web.app
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

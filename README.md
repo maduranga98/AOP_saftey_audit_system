@@ -10,10 +10,16 @@ Storage, Functions, Hosting).
 
 ## Entry links
 
+Live app: **https://safety-audit-app.web.app** (Firebase Hosting site `safety-audit-app`).
+
 | Link | Who | Role claim |
 | --- | --- | --- |
-| `/audit` | Auditors | `auditor` |
-| `/admin` | Safety officer | `admin` |
+| [safety-audit-app.web.app/audit](https://safety-audit-app.web.app/audit) | Auditors | `auditor` |
+| [safety-audit-app.web.app/admin](https://safety-audit-app.web.app/admin) | Safety officer | `admin` |
+| [safety-audit-app.web.app/admin/setup](https://safety-audit-app.web.app/admin/setup) | New safety officer account (setup code) | — |
+
+Every link the app hands out (Users → sign-in links, audit Share, password reset emails) uses
+`VITE_APP_URL`, so it stays correct when the app runs on localhost or a preview channel.
 
 - **Safety officers** sign in at `/admin` with **email + password** (Forgot password sends a reset email).
 - **Auditors** sign in at `/audit` with **employee number + 6-digit PIN**.
@@ -117,11 +123,17 @@ Re-running is safe: existing setup is skipped unless you pass `--force`.
 
 ### 5. Create safety officer accounts
 
-Open `https://<your-site>/admin/setup`, enter name, email, password and the setup code. Tick **Test
+Open `https://safety-audit-app.web.app/admin/setup`, enter name, email, password and the setup code. Tick **Test
 account** for your own testing logins. Repeat for the real safety officer. (Alternatively pass
 `--admin-email`, `--admin-name` and `--admin-password` to the seed script.)
 
-### 6. Run and deploy the app
+### 6. Authorized domain for password reset emails
+
+Firebase console → **Authentication → Settings → Authorized domains → Add domain** →
+`safety-audit-app.web.app`. Without it, reset emails still send but their "Continue" button won't
+return to the app.
+
+### 7. Run and deploy the app
 
 ```bash
 npm run dev          # local, http://localhost:5173/admin

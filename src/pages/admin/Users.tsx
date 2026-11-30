@@ -3,12 +3,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useConfig } from '@/contexts/ConfigContext';
 import { callableMessage, createUser, resetCredential, updateUser } from '@/lib/callables';
 import { isValidEmail, isValidEmpNo, isValidPin, MIN_PASSWORD, normalizeEmpNo, PIN_LENGTH } from '@/lib/identity';
+import { appLink } from '@/lib/appUrl';
 import { PORTALS, ROLE_LABEL, type Person, type Portal, type Role } from '@/types';
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader, cx } from '@/components/ui';
 import { CheckIcon, PlusIcon, SearchIcon } from '@/components/icons';
 
 const ROLES: Role[] = ['auditor', 'admin'];
-const linkFor = (portal: Portal) => `${window.location.origin}${PORTALS[portal].path}`;
+const linkFor = (portal: Portal) => appLink(PORTALS[portal].path);
 const isEmailAccount = (p: Person) => Boolean(p.email);
 
 function CopyLink({ portal }: { portal: Portal }) {
