@@ -44,7 +44,7 @@ export default function Actions() {
     <div className="max-w-4xl">
       <PageHeader title="Corrective actions" subtitle="Raised for every score below 1. Close each one with what was done and photo proof." />
 
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <FilterSelect label="Status" value={status} onChange={(v) => set('status', v === 'open' ? '' : v)}>
           <option value="open">Open</option>
           <option value="closed">Closed</option>

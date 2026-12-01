@@ -1,10 +1,10 @@
-import { Link, NavLink, useNavigate, type To } from 'react-router-dom';
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useNavigationType, type To } from 'react-router-dom';
+import { Suspense, useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode, type SVGProps } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { PORTALS, type Portal } from '@/types';
 import { LogOutIcon, ShieldIcon } from './icons';
 import { SyncBar } from './SyncBar';
-import { cx } from './ui';
+import { Spinner, cx } from './ui';
 
 export interface NavItem {
   to: To;
@@ -13,68 +13,124 @@ export interface NavItem {
   end?: boolean;
 }
 
+/** Keeps `--header-h` equal to the sticky header's real height, so sticky/scroll offsets never hide content. */
+function useHeaderHeight() {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--header-h', `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--header-h');
+    };
+  }, []);
+  return ref;
+}
+
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+    isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-100',
+  );
+
+function PageFallback() {
+  return (
+    <div className="flex justify-center py-16 text-slate-400">
+      <Spinner className="h-6 w-6" />
+    </div>
+  );
+}
+
 export function AppShell({ portal, nav, children }: { portal: Portal; nav?: NavItem[]; children: ReactNode }) {
   const { name, login, roles, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const navType = useNavigationType();
+  const headerRef = useHeaderHeight();
+  const stripRef = useRef<HTMLDivElement>(null);
   const otherPortals = (Object.keys(PORTALS) as Portal[]).filter((p) => p !== portal && roles.includes(PORTALS[p].role));
   const wide = portal === 'admin';
+  const hasNav = Boolean(nav?.length);
+
+  // New page: start at the top (Back keeps the browser's position), and keep the active tab visible in the phone nav strip.
+  useEffect(() => {
+    if (navType !== 'POP') window.scrollTo(0, 0);
+    stripRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSignOut = async () => {
     await signOut();
     navigate(`${PORTALS[portal].path}/login`, { replace: true });
   };
 
+  const content = <Suspense fallback={<PageFallback />}>{children}</Suspense>;
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className={cx('mx-auto flex h-14 items-center gap-3 px-4', wide ? 'max-w-7xl' : 'max-w-2xl')}>
-          <Link to={PORTALS[portal].path} className="flex items-center gap-2 font-semibold">
-            <ShieldIcon className="text-green-600" />
+      <header ref={headerRef} className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className={cx('mx-auto flex h-14 items-center gap-2 px-4', wide ? 'max-w-7xl' : 'max-w-2xl')}>
+          <Link to={PORTALS[portal].path} className="flex min-w-0 items-center gap-2 font-semibold">
+            <ShieldIcon className="shrink-0 text-green-600" />
             <span>AOP</span>
-            <span className="hidden text-sm font-normal text-slate-500 sm:inline">· {PORTALS[portal].title}</span>
+            <span className="hidden truncate text-sm font-normal text-slate-500 sm:inline">· {PORTALS[portal].title}</span>
           </Link>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex min-w-0 items-center gap-1">
             {otherPortals.map((p) => (
-              <Link key={p} to={PORTALS[p].path} className="hidden rounded-md px-2 py-1 text-xs text-slate-600 hover:bg-slate-100 sm:block">
-                Switch to {PORTALS[p].title}
+              <Link
+                key={p}
+                to={PORTALS[p].path}
+                className="whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-100 sm:ring-0"
+              >
+                <span className="hidden sm:inline">Switch to </span>
+                {PORTALS[p].title}
               </Link>
             ))}
-            <div className="hidden text-right leading-tight sm:block">
-              <div className="text-sm font-medium">{name}</div>
-              <div className="text-xs text-slate-500">{login}</div>
+            <div className="hidden min-w-0 pl-2 text-right leading-tight sm:block">
+              <div className="truncate text-sm font-medium">{name}</div>
+              <div className="truncate text-xs text-slate-500">{login}</div>
             </div>
-            <button onClick={onSignOut} className="ml-2 rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Sign out" title="Sign out">
+            <button
+              onClick={onSignOut}
+              className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              aria-label="Sign out"
+              title="Sign out"
+            >
               <LogOutIcon />
             </button>
           </div>
         </div>
+        {hasNav && (
+          <div ref={stripRef} className="no-scrollbar flex gap-1 overflow-x-auto border-t border-slate-100 px-2 py-1.5 md:hidden">
+            {nav!.map((item) => (
+              <NavLink key={String(item.to)} to={item.to} end={item.end} className={navClass}>
+                <item.icon width={16} height={16} />
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+        )}
         <SyncBar />
       </header>
 
-      {nav && nav.length > 0 ? (
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col md:flex-row">
-          <nav className="sticky top-14 z-20 flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-2 py-2 md:h-[calc(100dvh-3.5rem)] md:w-56 md:flex-col md:border-b-0 md:border-r md:bg-transparent md:px-3 md:py-6">
-            {nav.map((item) => (
-              <NavLink
-                key={String(item.to)}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cx(
-                    'flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium',
-                    isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                  )
-                }
-              >
+      {hasNav ? (
+        <div className="mx-auto flex w-full max-w-7xl flex-1">
+          <nav className="sticky top-[var(--header-h)] hidden h-[calc(100dvh-var(--header-h))] w-56 shrink-0 flex-col gap-1 overflow-y-auto border-r border-slate-200 px-3 py-6 md:flex">
+            {nav!.map((item) => (
+              <NavLink key={String(item.to)} to={item.to} end={item.end} className={navClass}>
                 <item.icon width={18} height={18} />
                 {item.label}
               </NavLink>
             ))}
           </nav>
-          <main className="min-w-0 flex-1 px-4 py-6 md:px-8">{children}</main>
+          <main className="min-w-0 flex-1 px-4 py-5 sm:py-6 md:px-8">{content}</main>
         </div>
       ) : (
-        <main className={cx('mx-auto w-full flex-1 px-4 py-6', wide ? 'max-w-7xl' : 'max-w-2xl')}>{children}</main>
+        <main className={cx('mx-auto w-full min-w-0 flex-1 px-4 py-5 sm:py-6', wide ? 'max-w-7xl' : 'max-w-2xl')}>{content}</main>
       )}
     </div>
   );
