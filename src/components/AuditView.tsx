@@ -52,11 +52,11 @@ export function AuditView({ audit }: { audit: AuditDoc }) {
           </div>
           <div>
             <dt className="text-xs text-slate-500">Area owner</dt>
-            <dd className="font-medium">{ownerOf(audit) || '—'}</dd>
+            <dd className="font-medium">{ownerOf(audit) || '-'}</dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Area manager</dt>
-            <dd className="font-medium">{managerOf(audit) || '—'}</dd>
+            <dd className="font-medium">{managerOf(audit) || '-'}</dd>
           </div>
         </dl>
         {audit.contractors.length > 0 && (

@@ -14,11 +14,11 @@ export function SubAreaHeader({ subArea }: { subArea: SubArea }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <div>
           <dt className="text-xs text-slate-500">Area owner</dt>
-          <dd className="font-medium">{subArea.ownerName || '—'}</dd>
+          <dd className="font-medium">{subArea.ownerName || '-'}</dd>
         </div>
         <div>
           <dt className="text-xs text-slate-500">Area manager</dt>
-          <dd className="font-medium">{subArea.managerName || '—'}</dd>
+          <dd className="font-medium">{subArea.managerName || '-'}</dd>
         </div>
         <div className="col-span-2">
           <dt className="text-xs text-slate-500">Contractors</dt>
@@ -30,7 +30,7 @@ export function SubAreaHeader({ subArea }: { subArea: SubArea }) {
                 {subArea.contractors.map((c) => (
                   <li key={c.contractorId}>
                     <span className="font-medium">{contractorById.get(c.contractorId)?.name ?? c.contractorId}</span>
-                    {c.scope && <span className="text-slate-500"> — {c.scope}</span>}
+                    {c.scope && <span className="text-slate-500">: {c.scope}</span>}
                   </li>
                 ))}
               </ul>

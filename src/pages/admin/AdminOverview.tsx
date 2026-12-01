@@ -43,7 +43,7 @@ export default function AdminOverview() {
         />
         <SetupRow
           done={testAccounts === 0}
-          label={testAccounts === 0 ? 'No test accounts active' : `${testAccounts} test account${testAccounts === 1 ? '' : 's'} still active — switch off before go-live`}
+          label={testAccounts === 0 ? 'No test accounts active' : `${testAccounts} test account${testAccounts === 1 ? '' : 's'} still active, switch off before go-live`}
           to="/admin/users"
         />
       </Card>

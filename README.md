@@ -16,7 +16,7 @@ Live app: **https://safety-audit-app.web.app** (Firebase Hosting site `safety-au
 | --- | --- | --- |
 | [safety-audit-app.web.app/audit](https://safety-audit-app.web.app/audit) | Auditors | `auditor` |
 | [safety-audit-app.web.app/admin](https://safety-audit-app.web.app/admin) | Safety officer | `admin` |
-| [safety-audit-app.web.app/admin/setup](https://safety-audit-app.web.app/admin/setup) | New safety officer account (setup code) | — |
+| [safety-audit-app.web.app/admin/setup](https://safety-audit-app.web.app/admin/setup) | New safety officer account (setup code) | - |
 
 Every link the app hands out (Users → sign-in links, audit Share, password reset emails) uses
 `VITE_APP_URL`, so it stays correct when the app runs on localhost or a preview channel.
@@ -150,11 +150,11 @@ VITE_USE_EMULATORS=true npm run dev
 
 ## Build phases
 
-- [x] **1. Foundation** — auth, roles, links, rules, user functions, PWA shell, workbook import, owner/manager assignment
-- [x] **2. Auditor app** — scoring form, device drafts, photo compression, outbox sync
-- [x] **3. Corrective actions** — one per score below 1, closed by the safety officer with photo proof
-- [x] **4. Safety officer admin** — observation and contractor editor, audit list, view and share
-- [ ] **5. Dashboard and export** — summary functions, charts, Excel export in the current layout
+- [x] **1. Foundation**: auth, roles, links, rules, user functions, PWA shell, workbook import, owner/manager assignment
+- [x] **2. Auditor app**: scoring form, device drafts, photo compression, outbox sync
+- [x] **3. Corrective actions**: one per score below 1, closed by the safety officer with photo proof
+- [x] **4. Safety officer admin**: observation and contractor editor, audit list, view and share
+- [ ] **5. Dashboard and export**: summary functions, charts, Excel export in the current layout
 - [ ] **6. Site test and handover**
 
 ## Notes on the imported workbook

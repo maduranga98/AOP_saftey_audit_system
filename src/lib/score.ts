@@ -35,5 +35,5 @@ export function auditPercent(items: { score: ScoreValue | null; na: boolean }[])
 }
 
 export function formatPct(pct: number | null | undefined): string {
-  return pct === null || pct === undefined ? '—' : `${pct.toFixed(1)}%`;
+  return pct === null || pct === undefined ? '-' : `${pct.toFixed(1)}%`;
 }
