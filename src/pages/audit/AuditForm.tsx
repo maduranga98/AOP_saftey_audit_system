@@ -33,7 +33,7 @@ const ObservationCard = memo(function ObservationCard({ item, showErrors, photoB
   return (
     <section
       id={`obs-${item.obsId}`}
-      className={cx('scroll-mt-28 space-y-3 rounded-xl bg-white p-4 shadow-sm ring-1', flagged ? 'ring-2 ring-red-400' : 'ring-slate-200')}
+      className={cx('scroll-mt-[calc(var(--header-h)+1rem)] space-y-3 rounded-xl bg-white p-4 shadow-sm ring-1', flagged ? 'ring-2 ring-red-400' : 'ring-slate-200')}
     >
       <div className="flex gap-3">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{item.no}</span>

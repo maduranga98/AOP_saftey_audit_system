@@ -67,7 +67,7 @@ function SecretFields({ kind, value, confirm, setValue, setConfirm }: { kind: 'p
   const clean = (v: string) => (kind === 'pin' ? v.replace(/\D/g, '').slice(0, PIN_LENGTH) : v);
   const label = kind === 'pin' ? 'PIN' : 'Temporary password';
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid gap-3 min-[400px]:grid-cols-2">
       <Field label={label} hint={kind === 'pin' ? `${PIN_LENGTH} digits` : `${MIN_PASSWORD}+ characters`}>
         <Input value={value} onChange={(e) => setValue(clean(e.target.value))} inputMode={kind === 'pin' ? 'numeric' : undefined} type="password" autoComplete="new-password" />
       </Field>
@@ -379,11 +379,11 @@ export default function Users() {
       </section>
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative w-full sm:w-auto sm:min-w-[220px] sm:flex-1">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width={18} height={18} />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, employee number or email" className="pl-10" />
         </div>
-        <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | 'all' | 'test')} className="h-10 rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300">
+        <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as Role | 'all' | 'test')} className="h-10 w-full rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300 sm:w-auto">
           <option value="all">All roles</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>{ROLE_LABEL[r]}</option>
@@ -408,11 +408,11 @@ export default function Users() {
             <tbody className="divide-y divide-slate-100">
               {rows.map((p) => (
                 <tr key={p.uid} className={p.active ? '' : 'text-slate-400'}>
-                  <td className="px-4 py-3">
-                    <div className="font-medium">
+                  <td className="min-w-0 px-4 py-3">
+                    <div className="break-words font-medium">
                       {p.name} {p.test && <Badge className="ml-1 bg-violet-50 text-violet-700 ring-violet-600/20">Test</Badge>}
                     </div>
-                    <div className="text-xs text-slate-500 sm:hidden">{p.email ?? p.empNo}</div>
+                    <div className="break-all text-xs text-slate-500 sm:hidden">{p.email ?? p.empNo}</div>
                     {!p.active && <Badge className="mt-1 bg-slate-100 text-slate-500 ring-slate-400/20">Switched off</Badge>}
                   </td>
                   <td className="hidden px-4 py-3 font-mono text-xs sm:table-cell">{p.email ?? p.empNo}</td>
@@ -423,11 +423,13 @@ export default function Users() {
                       ))}
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                  <td className="px-2 py-2 text-right sm:whitespace-nowrap sm:px-4 sm:py-3">
+                    <div className="flex flex-col items-end gap-1 sm:flex-row sm:justify-end">
                     <Button size="sm" variant="ghost" onClick={() => setResetting(p)} disabled={!p.active}>
                       {isEmailAccount(p) ? 'Set password' : 'Reset PIN'}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setEditing(p)}>Edit</Button>
+                    </div>
                   </td>
                 </tr>
               ))}

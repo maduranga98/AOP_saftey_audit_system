@@ -3,10 +3,43 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Height of the sticky app header; AppShell keeps it in sync (sync bar and mobile nav change it). */
+    --header-h: 3.5rem;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior-y: none;
+  }
+  /* No double-tap zoom delay on controls. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+  /* iOS zooms the page when a focused field is under 16px: keep fields at 16px on phones. */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

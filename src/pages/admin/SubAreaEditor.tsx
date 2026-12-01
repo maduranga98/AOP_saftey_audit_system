@@ -9,12 +9,12 @@ import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '
 function Section({ title, hint, children, footer }: { title: string; hint?: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <Card className="overflow-hidden">
-      <div className="border-b border-slate-100 px-5 py-3">
+      <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
         <h2 className="font-semibold">{title}</h2>
         {hint && <p className="text-xs text-slate-500">{hint}</p>}
       </div>
-      <div className="space-y-4 px-5 py-4">{children}</div>
-      {footer && <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-5 py-3">{footer}</div>}
+      <div className="space-y-4 px-4 py-4 sm:px-5">{children}</div>
+      {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 sm:gap-3 sm:px-5">{footer}</div>}
     </Card>
   );
 }
@@ -134,12 +134,12 @@ function ContractorsSection({ sub }: { sub: SubArea }) {
       {rows.length === 0 && <p className="text-sm text-slate-500">Own team, no contractors.</p>}
       {rows.map((r, i) => (
         <div key={r.contractorId} className="flex flex-wrap items-center gap-2">
-          <span className="w-44 shrink-0 text-sm font-medium">{all.find((c) => c.id === r.contractorId)?.name ?? r.contractorId}</span>
+          <span className="w-full text-sm font-medium sm:w-44 sm:shrink-0">{all.find((c) => c.id === r.contractorId)?.name ?? r.contractorId}</span>
           <Input
             value={r.scope}
             onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, scope: e.target.value } : x)))}
             placeholder="Scope of work"
-            className="min-w-[200px] flex-1"
+            className="min-w-0 flex-1"
           />
           <button onClick={() => setRows(rows.filter((_, j) => j !== i))} className="rounded p-2 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="Remove">
             <TrashIcon width={16} height={16} />
@@ -150,7 +150,7 @@ function ContractorsSection({ sub }: { sub: SubArea }) {
         <select
           value=""
           onChange={(e) => e.target.value && setRows([...rows, { contractorId: e.target.value, scope: '' }])}
-          className="h-10 rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300"
+          className="h-10 w-full rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300 sm:w-auto"
         >
           <option value="">+ Add contractor…</option>
           {free.map((c) => (
@@ -224,7 +224,7 @@ function ObservationsSection({ sub }: { sub: SubArea }) {
       <ol className="space-y-2">
         {items.map((o, i) => (
           <li key={o.id} className="flex items-start gap-2">
-            <span className="mt-2.5 w-6 shrink-0 text-right text-sm font-medium text-slate-400">{i + 1}</span>
+            <span className="mt-2.5 w-5 shrink-0 text-right text-sm font-medium text-slate-400">{i + 1}</span>
             <textarea
               value={o.text}
               onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
@@ -235,10 +235,10 @@ function ObservationsSection({ sub }: { sub: SubArea }) {
               )}
             />
             <div className="flex flex-col">
-              <button onClick={() => move(i, -1)} disabled={i === 0} className="rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30" aria-label="Move up">
+              <button onClick={() => move(i, -1)} disabled={i === 0} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-30 sm:p-1" aria-label="Move up">
                 <ArrowUpIcon width={16} height={16} />
               </button>
-              <button onClick={() => move(i, 1)} disabled={i === items.length - 1} className="rounded p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-30" aria-label="Move down">
+              <button onClick={() => move(i, 1)} disabled={i === items.length - 1} className="rounded p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-30 sm:p-1" aria-label="Move down">
                 <ArrowDownIcon width={16} height={16} />
               </button>
             </div>

@@ -47,7 +47,7 @@ export default function Audits() {
     <div>
       <PageHeader title="Audits" subtitle={monthLabel(month)} />
 
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <FilterSelect label="Month" value={month} onChange={(v) => set('month', v)}>
           {monthOptions().map((m) => (
             <option key={m} value={m}>{monthLabel(m)}</option>

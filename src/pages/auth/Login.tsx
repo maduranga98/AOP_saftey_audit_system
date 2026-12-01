@@ -152,7 +152,7 @@ export default function Login({ portal }: { portal: Portal }) {
                 inputMode="numeric"
                 autoComplete="current-password"
                 placeholder={'•'.repeat(PIN_LENGTH)}
-                className="h-12 text-center text-lg tracking-[0.5em]"
+                className="h-12 text-center !text-lg tracking-[0.5em]"
               />
             </Field>
           </div>

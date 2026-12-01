@@ -29,7 +29,7 @@ function BandsCard() {
   };
 
   return (
-    <Card className="space-y-4 p-5">
+    <Card className="space-y-4 p-4 sm:p-5">
       <div>
         <h2 className="font-semibold">Score colours</h2>
         <p className="text-xs text-slate-500">Used on every score, the dashboard and the Excel export.</p>
@@ -76,8 +76,8 @@ function ContractorRow({ c, used }: { c: Contractor; used: number }) {
   return (
     <div className="px-4 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <Input value={name} onChange={(e) => setName(e.target.value)} className={cx('h-9 min-w-[200px] flex-1', !c.active && 'text-slate-400')} />
-        <span className="w-24 text-xs text-slate-500">{used} sub-area{used === 1 ? '' : 's'}</span>
+        <Input value={name} onChange={(e) => setName(e.target.value)} className={cx('h-9 min-w-0 basis-full sm:basis-auto sm:min-w-[200px] flex-1', !c.active && 'text-slate-400')} />
+        <span className="mr-auto text-xs text-slate-500 sm:mr-0 sm:w-24">{used} sub-area{used === 1 ? '' : 's'}</span>
         {!c.active && <Badge>Hidden</Badge>}
         {name.trim() !== c.name && (
           <Button size="sm" loading={busy} disabled={name.trim().length < 2} onClick={() => run(() => updateContractor(c.id, { name: name.trim() }))}>
@@ -117,7 +117,7 @@ function ContractorsCard() {
 
   return (
     <Card className="overflow-hidden">
-      <div className="space-y-3 border-b border-slate-100 p-5">
+      <div className="space-y-3 border-b border-slate-100 p-4 sm:p-5">
         <div>
           <h2 className="font-semibold">Contractors · {contractors.filter((c) => c.active).length}</h2>
           <p className="text-xs text-slate-500">Master list. Link contractors to sub-areas in each sub-area's page. Hidden contractors stay on past audits.</p>

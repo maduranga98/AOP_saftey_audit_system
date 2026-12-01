@@ -99,11 +99,11 @@ export default function Areas() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative w-full sm:w-auto sm:min-w-[220px] sm:flex-1">
           <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width={18} height={18} />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search area or sub-area" className="pl-10" />
         </div>
-        <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="h-10 rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300">
+        <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="h-10 w-full rounded-lg border-0 bg-white px-3 text-sm ring-1 ring-inset ring-slate-300 sm:w-auto">
           <option value="all">All sub-areas</option>
           <option value="unassigned">Without owner or manager name</option>
           <option value="hidden">Hidden</option>
@@ -119,19 +119,19 @@ export default function Areas() {
       <div className="space-y-5">
         {groups.map(({ area, subs }, gi) => (
           <section key={area.id}>
-            <div className="mb-2 flex items-center gap-2">
-              <h2 className={cx('flex-1 text-xs font-semibold uppercase tracking-wide', area.active === false ? 'text-slate-400 line-through' : 'text-slate-500')}>{area.name}</h2>
-              <button title="Move up" disabled={gi === 0} onClick={() => run(() => moveArea(area.id, -1))} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30">
+            <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h2 className={cx('w-full text-xs sm:w-auto sm:flex-1 font-semibold uppercase tracking-wide', area.active === false ? 'text-slate-400 line-through' : 'text-slate-500')}>{area.name}</h2>
+              <button title="Move up" disabled={gi === 0} onClick={() => run(() => moveArea(area.id, -1))} className="rounded p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 sm:p-1">
                 <ArrowUpIcon width={16} height={16} />
               </button>
-              <button title="Move down" disabled={gi === groups.length - 1} onClick={() => run(() => moveArea(area.id, 1))} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30">
+              <button title="Move down" disabled={gi === groups.length - 1} onClick={() => run(() => moveArea(area.id, 1))} className="rounded p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 sm:p-1">
                 <ArrowDownIcon width={16} height={16} />
               </button>
               <Button size="sm" variant="ghost" onClick={() => setDialog({ kind: 'rename-area', area })}>Rename</Button>
               <Button size="sm" variant="ghost" onClick={() => run(() => updateArea(area.id, { active: area.active === false }))}>
                 {area.active === false ? 'Show' : 'Hide'}
               </Button>
-              <Button size="sm" variant="secondary" onClick={() => setDialog({ kind: 'add-sub', area })}>
+              <Button size="sm" variant="secondary" className="ml-auto sm:ml-0" onClick={() => setDialog({ kind: 'add-sub', area })}>
                 <PlusIcon width={14} height={14} /> Sub-area
               </Button>
             </div>
@@ -139,7 +139,7 @@ export default function Areas() {
               {subs.length === 0 && <p className="px-4 py-3 text-sm text-slate-500">No sub-areas yet.</p>}
               {subs.map((s) => (
                 <Link key={s.id} to={`/admin/areas/${s.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm hover:bg-slate-50">
-                  <span className={cx('min-w-[180px] flex-1 font-medium', !s.active && 'text-slate-400')}>
+                  <span className={cx('min-w-0 flex-1 font-medium sm:min-w-[180px]', !s.active && 'text-slate-400')}>
                     {s.name} {!s.active && <Badge className="ml-1 bg-slate-100 text-slate-500 ring-slate-400/20">Hidden</Badge>}
                   </span>
                   <span className="w-full text-slate-600 sm:w-auto sm:min-w-[240px]">
