@@ -24,7 +24,7 @@ export function ScoreButtons({
             type="button"
             role="radio"
             aria-checked={on}
-            title={`${s.value} — ${s.label}`}
+            title={`${s.value}: ${s.label}`}
             onClick={() => onChange(on ? null : s.value, false)}
             className={cx(
               'flex h-12 flex-col items-center justify-center rounded-lg text-base font-semibold transition-colors',

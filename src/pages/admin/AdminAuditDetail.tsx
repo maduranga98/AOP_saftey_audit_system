@@ -83,7 +83,7 @@ export default function AdminAuditDetail() {
     const title = `${audit.subAreaName} audit`;
     if (navigator.share) {
       try {
-        await navigator.share({ title, text: `${title} — ${audit.pct ?? '—'}%`, url });
+        await navigator.share({ title, text: `${title}: ${audit.pct ?? '-'}%`, url });
         return;
       } catch {
         /* cancelled: fall back to copy */
