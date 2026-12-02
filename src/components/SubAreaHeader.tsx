@@ -2,7 +2,7 @@ import { useConfig } from '@/contexts/ConfigContext';
 import type { SubArea } from '@/types';
 
 /** Who and what a sub-area covers: shown at the top of audits and area screens. */
-export function SubAreaHeader({ subArea }: { subArea: SubArea }) {
+export function SubAreaHeader({ subArea, hidePeople = false }: { subArea: SubArea; hidePeople?: boolean }) {
   const { areaById, contractorById } = useConfig();
 
   return (
@@ -12,14 +12,18 @@ export function SubAreaHeader({ subArea }: { subArea: SubArea }) {
         <h1 className="text-xl font-semibold tracking-tight">{subArea.name}</h1>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-        <div>
-          <dt className="text-xs text-slate-500">Area owner</dt>
-          <dd className="font-medium">{subArea.ownerName || '-'}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-slate-500">Area manager</dt>
-          <dd className="font-medium">{subArea.managerName || '-'}</dd>
-        </div>
+        {!hidePeople && (
+          <>
+            <div>
+              <dt className="text-xs text-slate-500">Area owner</dt>
+              <dd className="font-medium">{subArea.ownerName || '-'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500">Area manager</dt>
+              <dd className="font-medium">{subArea.managerName || '-'}</dd>
+            </div>
+          </>
+        )}
         <div className="col-span-2">
           <dt className="text-xs text-slate-500">Contractors</dt>
           <dd>

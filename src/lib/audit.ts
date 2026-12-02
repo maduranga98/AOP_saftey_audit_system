@@ -1,6 +1,6 @@
 import { localDb, type AuditSubmission } from './localdb';
 import { dateKey, monthKey } from './dates';
-import type { ActionDoc, AuditDoc, AuditDraft, AuditItem, AuditTotals, ConfigMain } from '@/types';
+import { MAX_MANAGERS, type ActionDoc, type AuditDoc, type AuditDraft, type AuditItem, type AuditTotals, type ConfigMain } from '@/types';
 
 export const APP_VERSION = '0.5.0';
 
@@ -28,6 +28,11 @@ export function computeTotals(items: AuditItem[]): AuditTotals {
     photoCount: items.reduce((n, i) => n + i.photos.length, 0),
     pct: scored.length ? Math.round((scoredSum / scored.length) * 1000) / 10 : null,
   };
+}
+
+/** Splits a stored "A, B" manager string into at most MAX_MANAGERS names. */
+export function splitManagers(value: string | undefined): string[] {
+  return (value ?? '').split(/\s*[,;&]\s*/).map((n) => n.trim()).filter(Boolean).slice(0, MAX_MANAGERS);
 }
 
 interface Auditor {
@@ -59,8 +64,12 @@ export function buildSubmission(draft: AuditDraft, config: ConfigMain, auditor: 
     auditorUid: auditor.uid,
     auditorName: auditor.name,
     auditorEmpNo: auditor.empNo,
-    ownerName: sub.ownerName ?? '',
-    managerName: sub.managerName ?? '',
+    ownerName: (draft.ownerName ?? sub.ownerName ?? '').trim(),
+    managerName: (draft.managerNames ?? splitManagers(sub.managerName))
+      .map((n) => n.trim())
+      .filter(Boolean)
+      .slice(0, MAX_MANAGERS)
+      .join(', '),
     contractors: sub.contractors.map((c) => ({ name: contractor(c.contractorId), scope: c.scope })),
     items,
     ...computeTotals(items),
