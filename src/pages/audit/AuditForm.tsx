@@ -10,6 +10,7 @@ import { MAX_PHOTOS_PER_ITEM, type AuditDraft, type AuditItem, type ScoreValue }
 import { ScoreButtons } from '@/components/ScoreButtons';
 import { PhotoStrip } from '@/components/Photos';
 import { SubAreaHeader } from '@/components/SubAreaHeader';
+import { AuditPeople } from '@/components/AuditPeople';
 import { Alert, Button, EmptyState, FullScreenSpinner, Modal, cx } from '@/components/ui';
 import { AlertIcon, ArrowLeftIcon, TrashIcon } from '@/components/icons';
 
@@ -119,6 +120,17 @@ export default function AuditForm() {
     });
   }, []);
 
+  const onPeople = useCallback((patch: Pick<AuditDraft, 'ownerName' | 'managerNames'>) => {
+    setDraft((d) => {
+      if (!d) return d;
+      const next = { ...d, ...patch };
+      latest.current = next;
+      window.clearTimeout(saveTimer.current);
+      saveTimer.current = window.setTimeout(() => void saveDraft(next), SAVE_DELAY_MS);
+      return next;
+    });
+  }, []);
+
   const onScore = useCallback((obsId: string, score: ScoreValue | null, na: boolean) => update(obsId, () => ({ score, na })), [update]);
   const onRemark = useCallback((obsId: string, remark: string) => update(obsId, () => ({ remark })), [update]);
   const onRemovePhoto = useCallback(
@@ -194,7 +206,11 @@ export default function AuditForm() {
       </div>
 
       <div className="mb-5">
-        <SubAreaHeader subArea={subArea} />
+        <SubAreaHeader subArea={subArea} hidePeople />
+      </div>
+
+      <div className="mb-5">
+        <AuditPeople draft={draft} subArea={subArea} onChange={onPeople} />
       </div>
 
       {error && (

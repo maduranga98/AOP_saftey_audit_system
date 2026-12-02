@@ -108,7 +108,12 @@ export interface AuditDraft {
   startedAt: number;
   updatedAt: number;
   items: AuditItem[];
+  /** Entered by the auditor for this audit. Starts from the sub-area's saved people. */
+  ownerName?: string;
+  managerNames?: string[];
 }
+
+export const MAX_MANAGERS = 3;
 
 export interface AuditTotals {
   scoredSum: number;
