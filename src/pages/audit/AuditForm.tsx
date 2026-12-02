@@ -120,7 +120,7 @@ export default function AuditForm() {
     });
   }, []);
 
-  const onPeople = useCallback((patch: Pick<AuditDraft, 'ownerName' | 'managerNames'>) => {
+  const onPeople = useCallback((patch: Pick<AuditDraft, 'ownerNames' | 'managerName'>) => {
     setDraft((d) => {
       if (!d) return d;
       const next = { ...d, ...patch };

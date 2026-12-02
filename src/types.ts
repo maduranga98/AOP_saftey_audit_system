@@ -109,11 +109,11 @@ export interface AuditDraft {
   updatedAt: number;
   items: AuditItem[];
   /** Entered by the auditor for this audit. Starts from the sub-area's saved people. */
-  ownerName?: string;
-  managerNames?: string[];
+  ownerNames?: string[];
+  managerName?: string;
 }
 
-export const MAX_MANAGERS = 3;
+export const MAX_OWNERS = 3;
 
 export interface AuditTotals {
   scoredSum: number;
