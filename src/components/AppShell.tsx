@@ -35,7 +35,7 @@ function useHeaderHeight() {
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cx(
     'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-    isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-100',
+    isActive ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-100',
   );
 
 function PageFallback() {
@@ -75,7 +75,7 @@ export function AppShell({ portal, nav, children }: { portal: Portal; nav?: NavI
       <header ref={headerRef} className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className={cx('mx-auto flex h-14 items-center gap-2 px-4', wide ? 'max-w-7xl' : 'max-w-2xl')}>
           <Link to={PORTALS[portal].path} className="flex min-w-0 items-center gap-2 font-semibold">
-            <ShieldIcon className="shrink-0 text-green-600" />
+            <ShieldIcon className="shrink-0 text-brand-600" />
             <span>AOP</span>
             <span className="hidden truncate text-sm font-normal text-slate-500 sm:inline">· {PORTALS[portal].title}</span>
           </Link>

@@ -29,7 +29,7 @@ export function SyncBar() {
     <div
       className={
         online
-          ? 'bg-sky-50 px-4 py-1.5 text-center text-xs font-medium text-sky-800'
+          ? 'bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-800'
           : 'flex items-center justify-center gap-1.5 bg-amber-50 px-4 py-1.5 text-xs font-medium text-amber-800'
       }
       role="status"

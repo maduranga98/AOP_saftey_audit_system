@@ -73,7 +73,7 @@ export default function AuditHome() {
         <Section title="Waiting to upload">
           {outbox.map((o) => (
             <div key={o.id} className="flex items-center gap-3 px-4 py-3">
-              <UploadIcon className="text-sky-600" width={18} height={18} />
+              <UploadIcon className="text-amber-600" width={18} height={18} />
               <div className="flex-1">
                 <div className="font-medium">{o.kind === 'audit' ? o.payload.audit.subAreaName : o.label}</div>
                 <div className={cx('text-xs', o.lastError ? 'text-red-600' : 'text-slate-500')}>{o.lastError ?? 'Uploads when there is signal'}</div>

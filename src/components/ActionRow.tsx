@@ -27,7 +27,7 @@ export function ActionRow({ action, to, pending, closed }: { action: ActionDoc; 
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-sm">{action.obsText}</p>
         <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{action.remark}</p>
-        <p className={cx('mt-0.5 text-xs', closed ? 'font-medium text-green-700' : pending ? 'font-medium text-sky-700' : age !== null && age > 14 ? 'font-medium text-red-600' : 'text-slate-400')}>
+        <p className={cx('mt-0.5 text-xs', closed ? 'font-medium text-green-700' : pending ? 'font-medium text-amber-700' : age !== null && age > 14 ? 'font-medium text-red-600' : 'text-slate-400')}>
           {closed
             ? `Closed${action.response?.byName ? ` by ${action.response.byName}` : ''}`
             : pending

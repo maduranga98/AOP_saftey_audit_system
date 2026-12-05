@@ -45,7 +45,7 @@ function VoidModal({ audit, onClose }: { audit: AuditDoc; onClose: () => void })
         {error && <Alert>{error}</Alert>}
         <p className="text-sm text-slate-600">Use this for an audit entered by mistake. It stays on record, marked void, and is left out of scores and exports. This can't be undone.</p>
         <Field label="Reason">
-          <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="block w-full rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-slate-900" />
+          <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="block w-full rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-brand-600" />
         </Field>
       </div>
     </Modal>

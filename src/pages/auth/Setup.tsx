@@ -47,8 +47,8 @@ export default function Setup() {
     <div className="flex min-h-dvh items-center justify-center px-5 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900">
-            <ShieldIcon className="text-green-400" width={26} height={26} />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600">
+            <ShieldIcon className="text-amber-300" width={26} height={26} />
           </div>
           <h1 className="text-xl font-semibold tracking-tight">Create safety officer account</h1>
           <p className="text-sm text-slate-500">Needs the setup code from the person who installed the system.</p>

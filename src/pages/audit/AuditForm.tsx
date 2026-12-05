@@ -50,7 +50,7 @@ const ObservationCard = memo(function ObservationCard({ item, showErrors, photoB
           rows={needsRemark || item.remark ? 2 : 1}
           placeholder={needsRemark ? (item.na ? 'Why is this not applicable? (required)' : 'What did you find? (required)') : 'Remark (optional)'}
           className={cx(
-            'block w-full resize-none rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-slate-900',
+            'block w-full resize-none rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600',
             flagged && problem === 'remark' ? 'bg-red-50 ring-red-300' : 'bg-slate-50 ring-slate-200',
           )}
         />
@@ -241,7 +241,7 @@ export default function AuditForm() {
               {done} / {draft.items.length} scored
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-slate-900 transition-all" style={{ width: `${(done / draft.items.length) * 100}%` }} />
+              <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${(done / draft.items.length) * 100}%` }} />
             </div>
           </div>
           <span className={cx('rounded-md px-2 py-1 text-sm font-semibold ring-1 ring-inset', BAND_CLASS[band])}>{formatPct(totals?.pct)}</span>
