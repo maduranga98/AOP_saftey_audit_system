@@ -115,7 +115,7 @@ export default function ActionDetail() {
           ) : action.status === 'closed' ? (
             <Badge className="bg-green-50 text-green-700 ring-green-600/20">Closed</Badge>
           ) : isPending ? (
-            <Badge className="bg-sky-50 text-sky-700 ring-sky-600/20">Waiting to upload</Badge>
+            <Badge className="bg-slate-100 text-slate-700 ring-slate-500/20">Waiting to upload</Badge>
           ) : (
             <Badge className={age !== null && age > 14 ? 'bg-red-50 text-red-700 ring-red-600/20' : 'bg-amber-50 text-amber-700 ring-amber-600/20'}>
               Open{age !== null ? ` · ${age} day${age === 1 ? '' : 's'}` : ''}
@@ -181,7 +181,7 @@ export default function ActionDetail() {
                 rows={3}
                 placeholder="What was done to fix it?"
                 className={cx(
-                  'block w-full resize-none rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-slate-900',
+                  'block w-full resize-none rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600',
                   showErrors && !commentOk ? 'bg-red-50 ring-red-300' : 'bg-slate-50 ring-slate-200',
                 )}
               />

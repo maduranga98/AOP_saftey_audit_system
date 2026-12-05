@@ -230,7 +230,7 @@ function ObservationsSection({ sub }: { sub: SubArea }) {
               onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))}
               rows={2}
               className={cx(
-                'block flex-1 resize-y rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset focus:ring-2 focus:ring-inset focus:ring-slate-900',
+                'block flex-1 resize-y rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-inset focus:ring-2 focus:ring-inset focus:ring-brand-600',
                 o.text.trim().length < 3 ? 'bg-red-50 ring-red-300' : 'bg-white ring-slate-300',
               )}
             />

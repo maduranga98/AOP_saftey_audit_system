@@ -14,8 +14,8 @@ export default defineConfig({
         name: 'AOP Safety Audit',
         short_name: 'AOP Audit',
         description: 'Area Ownership Program safety audits',
-        theme_color: '#0f172a',
-        background_color: '#f8fafc',
+        theme_color: '#b91c1c',
+        background_color: '#fafafa',
         display: 'standalone',
         start_url: '/',
         icons: [
