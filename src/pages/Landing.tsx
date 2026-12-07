@@ -3,6 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { PORTALS, type Portal } from '@/types';
 import { ChevronRightIcon, ShieldIcon } from '@/components/icons';
 import { FullScreenSpinner } from '@/components/ui';
+import { InstallButton } from '@/components/InstallButton';
 
 const ORDER: Portal[] = ['audit', 'admin'];
 const BLURB: Record<Portal, string> = {
@@ -40,6 +41,7 @@ export default function Landing() {
             </Link>
           ))}
         </div>
+        <InstallButton className="w-full" />
       </div>
     </div>
   );

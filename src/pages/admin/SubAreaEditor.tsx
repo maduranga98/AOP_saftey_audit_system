@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useConfig } from '@/contexts/ConfigContext';
 import { copyObservations, nextObservationId, saveObservations, updateSubArea } from '@/lib/configWrites';
+import { isValidEmail } from '@/lib/identity';
 import type { ContractorLink, Observation, SubArea } from '@/types';
 import { Alert, Badge, Button, Card, EmptyState, Field, Input, cx } from '@/components/ui';
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@/components/icons';
@@ -81,18 +82,32 @@ function DetailsSection({ sub }: { sub: SubArea }) {
 function PeopleSection({ sub }: { sub: SubArea }) {
   const [owner, setOwner] = useState(sub.ownerName);
   const [manager, setManager] = useState(sub.managerName);
+  const [ownerEmail, setOwnerEmail] = useState(sub.ownerEmail ?? '');
+  const [managerEmail, setManagerEmail] = useState(sub.managerEmail ?? '');
   const saver = useSaver();
   const clean = (v: string) => v.trim().replace(/\s+/g, ' ');
-  const dirty = clean(owner) !== sub.ownerName || clean(manager) !== sub.managerName;
+  const emails = (v: string) => v.split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean).join(', ');
+  const badEmail = [ownerEmail, managerEmail].some((v) => emails(v) && !emails(v).split(', ').every(isValidEmail));
+  const dirty =
+    clean(owner) !== sub.ownerName ||
+    clean(manager) !== sub.managerName ||
+    emails(ownerEmail) !== (sub.ownerEmail ?? '') ||
+    emails(managerEmail) !== (sub.managerEmail ?? '');
 
   return (
     <Section
       title="Area owner and manager"
-      hint="Names only: they don't sign in. Shown on every audit and corrective action for this sub-area."
+      hint="Names only: they don't sign in. Shown on every audit and corrective action for this sub-area. Add email addresses (Outlook or any) to send them each submitted audit by email."
       footer={
         <>
           {saver.status}
-          <Button disabled={!dirty} loading={saver.busy} onClick={() => saver.run(() => updateSubArea(sub.id, { ownerName: clean(owner), managerName: clean(manager) }))}>
+          <Button
+            disabled={!dirty || badEmail}
+            loading={saver.busy}
+            onClick={() =>
+              saver.run(() => updateSubArea(sub.id, { ownerName: clean(owner), managerName: clean(manager), ownerEmail: emails(ownerEmail), managerEmail: emails(managerEmail) }))
+            }
+          >
             Save
           </Button>
         </>
@@ -104,6 +119,12 @@ function PeopleSection({ sub }: { sub: SubArea }) {
         </Field>
         <Field label="Area manager">
           <Input value={manager} onChange={(e) => setManager(e.target.value)} placeholder="Full name" maxLength={80} />
+        </Field>
+        <Field label="Owner email" hint="Separate several with commas" error={badEmail ? 'Check the email addresses.' : null}>
+          <Input value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} type="email" multiple placeholder="name@company.com" maxLength={200} />
+        </Field>
+        <Field label="Manager email" hint="Separate several with commas">
+          <Input value={managerEmail} onChange={(e) => setManagerEmail(e.target.value)} type="email" multiple placeholder="name@company.com" maxLength={200} />
         </Field>
       </div>
     </Section>

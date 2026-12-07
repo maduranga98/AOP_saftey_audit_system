@@ -1,5 +1,6 @@
 import { localDb } from './localdb';
 import { compressPhoto, forgetPhotoUrl, photoExt } from './photos';
+import { newPresentationItems } from './presentation';
 import { MAX_PHOTOS_PER_ITEM, type AuditDraft, type AuditItem, type Observation } from '@/types';
 
 export const newId = (): string =>
@@ -13,7 +14,7 @@ export const newId = (): string =>
 /** Opens the user's draft for a sub-area, or starts one with a copy of the current checklist. */
 export async function openDraft(uid: string, subAreaId: string, observations: Observation[]): Promise<AuditDraft> {
   const existing = await localDb.drafts.where('subAreaId').equals(subAreaId).filter((d) => d.uid === uid).first();
-  if (existing) return existing.payload;
+  if (existing) return withPresentation(existing.payload);
 
   const now = Date.now();
   const draft: AuditDraft = {
@@ -22,6 +23,7 @@ export async function openDraft(uid: string, subAreaId: string, observations: Ob
     subAreaId,
     startedAt: now,
     updatedAt: now,
+    presentation: newPresentationItems(),
     items: observations.map<AuditItem>((o, i) => ({
       obsId: o.id,
       no: i + 1,
@@ -36,8 +38,14 @@ export async function openDraft(uid: string, subAreaId: string, observations: Ob
   return draft;
 }
 
+/** Drafts saved before the plant presentation check existed get a blank one. */
+function withPresentation(draft: AuditDraft): AuditDraft {
+  return draft.presentation?.length ? draft : { ...draft, presentation: newPresentationItems() };
+}
+
 export async function getDraft(id: string): Promise<AuditDraft | undefined> {
-  return (await localDb.drafts.get(id))?.payload;
+  const record = await localDb.drafts.get(id);
+  return record && withPresentation(record.payload);
 }
 
 export async function saveDraft(draft: AuditDraft): Promise<void> {

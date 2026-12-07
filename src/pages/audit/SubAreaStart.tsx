@@ -5,6 +5,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useConfig } from '@/contexts/ConfigContext';
 import { localDb } from '@/lib/localdb';
 import { openDraft } from '@/lib/drafts';
+import { PRESENTATION_CRITERIA } from '@/lib/presentation';
+import { draftProgress } from '@/lib/audit';
 import { SubAreaHeader } from '@/components/SubAreaHeader';
 import { Alert, Button, Card, EmptyState } from '@/components/ui';
 import { ArrowLeftIcon } from '@/components/icons';
@@ -26,7 +28,7 @@ export default function SubAreaStart() {
 
   if (!subArea) return <EmptyState title="Sub-area not found" action={<Link to="/audit" className="text-sm font-medium underline">Back</Link>} />;
   const observations = observationsOf(subArea.id);
-  const scored = draft ? draft.payload.items.filter((i) => i.na || i.score !== null).length : 0;
+  const progress = draft ? draftProgress(draft.payload) : null;
 
   const start = async () => {
     if (!uid) return;
@@ -48,8 +50,14 @@ export default function SubAreaStart() {
         <Alert>This sub-area has no observations. Ask the safety officer.</Alert>
       ) : (
         <Button size="lg" className="w-full" onClick={start} loading={busy}>
-          {draft ? `Continue audit · ${scored} / ${draft.payload.items.length} scored` : `Start audit · ${observations.length} observations`}
+          {progress ? `Continue audit · ${progress.done} / ${progress.total} scored` : `Start audit · ${observations.length + PRESENTATION_CRITERIA.length} observations`}
         </Button>
+      )}
+
+      {observations.length > 0 && (
+        <p className="text-sm text-slate-500">
+          Includes the plant presentation check ({PRESENTATION_CRITERIA.length} items), scored separately. It must be completed before the audit can be submitted.
+        </p>
       )}
 
       {observations.length > 0 && (
@@ -64,6 +72,15 @@ export default function SubAreaStart() {
                   <li key={o.id} className="flex gap-3 px-4 py-3 text-sm">
                     <span className="w-6 shrink-0 font-medium text-slate-400">{i + 1}</span>
                     <span>{o.text}</span>
+                  </li>
+                ))}
+              </ol>
+              <h3 className="border-t border-slate-100 px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Plant presentation</h3>
+              <ol className="divide-y divide-slate-100">
+                {PRESENTATION_CRITERIA.map((c, i) => (
+                  <li key={c.id} className="flex gap-3 px-4 py-3 text-sm">
+                    <span className="w-6 shrink-0 font-medium text-slate-400">{i + 1}</span>
+                    <span>{c.text}</span>
                   </li>
                 ))}
               </ol>

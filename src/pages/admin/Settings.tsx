@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useConfig } from '@/contexts/ConfigContext';
+import { callableMessage, sendTestEmail } from '@/lib/callables';
+import { isValidEmail } from '@/lib/identity';
 import { addContractor, updateBands, updateContractor } from '@/lib/configWrites';
 import { BAND_CLASS, DEFAULT_BANDS } from '@/lib/score';
 import type { Contractor } from '@/types';
@@ -139,12 +141,49 @@ function ContractorsCard() {
   );
 }
 
+function EmailCard() {
+  const [to, setTo] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
+
+  const send = async () => {
+    if (!isValidEmail(to.trim())) return setMsg({ tone: 'error', text: 'Enter a valid email address.' });
+    setBusy(true);
+    setMsg(null);
+    try {
+      await sendTestEmail({ to: to.trim() });
+      setMsg({ tone: 'success', text: `Test email sent to ${to.trim()}. Check the inbox and spam.` });
+    } catch (e) {
+      setMsg({ tone: 'error', text: callableMessage(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="space-y-4 p-4 sm:p-5">
+      <div>
+        <h2 className="font-semibold">Email notifications</h2>
+        <p className="text-xs text-slate-500">
+          Each submitted audit is emailed to the sub-area's owner and manager addresses (set on each sub-area), sent from the plant mailbox. Send a test to check the mailbox works.
+        </p>
+      </div>
+      {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
+      <form onSubmit={(e) => (e.preventDefault(), void send())} className="flex gap-2">
+        <Input value={to} onChange={(e) => setTo(e.target.value)} type="email" placeholder="Send a test to…" />
+        <Button type="submit" loading={busy}>Send test</Button>
+      </form>
+    </Card>
+  );
+}
+
 export default function Settings() {
   return (
     <div className="max-w-3xl">
       <PageHeader title="Settings" />
       <div className="space-y-5">
         <BandsCard />
+        <EmailCard />
         <ContractorsCard />
       </div>
     </div>

@@ -47,6 +47,51 @@ seed/aop-seed.json  areas, sub-areas, contractors, observations from the current
 firestore.rules, storage.rules, firestore.indexes.json
 ```
 
+## Plant presentation check
+
+Every audit has two parts: the **safety audit** and the **plant presentation check** (criteria in
+`src/lib/presentation.ts`). The auditor can do them in either order, but the audit cannot be submitted until
+both are complete. Each part is scored on its own (sum of scores / applicable items); the presentation score
+never changes the safety audit %, and only safety audit findings raise corrective actions. Safety officers see
+them separately: Audits has a Safety audit / Plant presentation switch, and the audit page has a tab for each.
+Audits submitted before this feature have no `presentation` and show "-".
+
+## Install, notifications and email
+
+- **Install as a phone app:** the app is a PWA. In Chrome an **Install app** button appears on the sign-in page,
+  the home page and in the notification panel (iPhone: Share, then Add to Home Screen). It then opens full
+  screen and works offline.
+- **Sign-in:** the sign-in page has a role switch (Auditor / Safety officer).
+- **In-app notifications:** the bell in the header. Safety officers are notified when an audit is submitted;
+  auditors when a corrective action they raised is closed.
+- **Phone notifications (push):** each person turns them on in the bell panel. Needs a Web Push key:
+  Firebase console, Project settings, Cloud Messaging, Web Push certificates, Generate key pair. Put it in
+  `VITE_FIREBASE_VAPID_KEY` (and the GitHub secret of the same name), then redeploy hosting.
+- **Email:** sent over SMTP from a plant mailbox (defaults are Microsoft 365 / Outlook).
+  1. Copy `functions/.env.example` lines into `functions/.env` (`SMTP_USER`, optional `SMTP_HOST`, `MAIL_FROM`, `APP_URL`).
+  2. `firebase functions:secrets:set SMTP_PASS` and paste the mailbox password (an app password if the mailbox uses MFA).
+  3. `firebase deploy --only functions,firestore`
+  4. Settings, Email notifications, Send test.
+
+  Add owner and manager email addresses on each sub-area; every submitted audit is then emailed to them
+  automatically. Safety officers can also press **Email** on any audit to send it to anyone. The mailbox must have
+  SMTP sign-in enabled; if the Microsoft 365 tenant has switched off basic SMTP sign-in, use another SMTP
+  provider or a mailbox on a tenant that allows it.
+
+## Dashboard
+
+`/admin` is the analytics dashboard. It reads the last 6 months of audits once (about one read per audit) and
+filters by month and area in the browser; open corrective actions use a single count query. Plant figures give
+every sub-area equal weight (a sub-area audited twice in a month counts as its average); voided audits are left out.
+
+- **KPIs:** safety audit score, plant presentation score (both with change vs last month), audit coverage,
+  findings, open corrective actions.
+- **Charts:** 6-month trend (safety vs presentation, with the green target line) and a green / amber / red /
+  not-audited split of sub-areas.
+- **Marks table:** group by sub-area, area or area manager (group marks = average of audited sub-areas) and sort by
+  safety marks, presentation marks, area manager, name or findings, ascending or descending. Sub-areas with no
+  audit always sort last. Sub-area and area rows link to the filtered Audits list.
+
 ## Data model
 
 | Path | Holds |
@@ -54,8 +99,10 @@ firestore.rules, storage.rules, firestore.indexes.json
 | `config/main` | Areas, sub-areas (owner/manager ids, contractors), contractor list, people directory, colour bands |
 | `config/checklists` | `lists: { [subAreaId]: Observation[] }` |
 | `users/{uid}` | Employee no, name, roles, active (written by functions only) |
-| `audits/{auditId}` | One audit with a copy of every observation text, score, remark, photos *(phase 2)* |
+| `audits/{auditId}` | One audit with a copy of every observation text, score, remark, photos *(phase 2)*. Also holds `presentation`: the plant presentation check (5 criteria from the PCW-H2 check sheet) with its own items and totals |
 | `actions/{auditId_obsId}` | One corrective action per score below 1 *(phase 3)* |
+| `notifications/{id}` | In-app notification for one user (written by functions) |
+| `devices/{hash}` | Phone push token and its user (functions only) |
 | `summaries/{YYYY-MM}` | Monthly roll-up for the dashboard *(phase 5)* |
 
 All setup data is two documents, so every app open costs about 2 reads and the full checklist set is on

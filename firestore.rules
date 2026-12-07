@@ -71,6 +71,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // In-app notifications are created by Cloud Functions. The owner reads them and can only mark them read.
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && changed().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow create, delete: if false;
+    }
+
     // Monthly roll-ups for the dashboard, written only by Cloud Functions.
     match /summaries/{month} {
       allow read: if isAdmin();
