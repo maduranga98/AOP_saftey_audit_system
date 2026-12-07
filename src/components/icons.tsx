@@ -88,7 +88,14 @@ export const CameraIcon = (p: P) => (
     <circle cx="12" cy="13" r="3.5" />
   </svg>
 );
-export const TrashIcon = (p: P) => (
+export const ImageIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <circle cx="9" cy="9" r="1.5" />
+    <path d="m21 15-4.5-4.5L6 21" />
+  </svg>
+);
+export const TrashIcon =(p: P) => (
   <svg {...base(p)}>
     <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
   </svg>
