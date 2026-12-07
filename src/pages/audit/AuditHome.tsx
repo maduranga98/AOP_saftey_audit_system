@@ -6,6 +6,7 @@ import { useConfig } from '@/contexts/ConfigContext';
 import { localDb } from '@/lib/localdb';
 import { monthKey, monthLabel, timeAgo, formatDate } from '@/lib/dates';
 import { BAND_CLASS, bandOf, formatPct } from '@/lib/score';
+import { draftProgress } from '@/lib/audit';
 import { useMyAudits } from '@/hooks/useMyAudits';
 import { SubAreaPicker } from '@/components/SubAreaPicker';
 import { Alert, Card, cx } from '@/components/ui';
@@ -53,13 +54,13 @@ export default function AuditHome() {
         <Section title="In progress">
           {drafts.map((d) => {
             const p = d.payload;
-            const scored = p.items.filter((i) => i.na || i.score !== null).length;
+            const { done: scored, total } = draftProgress(p);
             return (
               <Link key={d.id} to={`/audit/form/${d.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
                 <div className="flex-1">
                   <div className="font-medium">{subAreaById.get(p.subAreaId)?.name ?? 'Removed sub-area'}</div>
                   <div className="text-xs text-slate-500">
-                    {scored} / {p.items.length} scored · edited {timeAgo(p.updatedAt)}
+                    {scored} / {total} scored · edited {timeAgo(p.updatedAt)}
                   </div>
                 </div>
                 <ChevronRightIcon className="text-slate-400" />
@@ -91,6 +92,7 @@ export default function AuditHome() {
                 <div className="font-medium">{a.subAreaName}</div>
                 <div className="text-xs text-slate-500">
                   {formatDate(a.clientSubmittedAt)} · {a.belowOneCount} finding{a.belowOneCount === 1 ? '' : 's'}
+                  {a.presentation && ` · Presentation ${formatPct(a.presentation.pct)}`}
                 </div>
               </div>
               <span className={cx('rounded-md px-2 py-0.5 text-sm font-semibold ring-1 ring-inset', BAND_CLASS[bandOf(a.pct, config?.bands)])}>{formatPct(a.pct)}</span>

@@ -108,12 +108,18 @@ export interface AuditDraft {
   startedAt: number;
   updatedAt: number;
   items: AuditItem[];
+  /** Plant presentation check. Must be complete before submit; drafts older than this feature get it on open. */
+  presentation?: AuditItem[];
   /** Entered by the auditor for this audit. Starts from the sub-area's saved people. */
   ownerNames?: string[];
   managerName?: string;
 }
 
 export const MAX_OWNERS = 3;
+
+/** The two parts of every audit. Each is scored on its own. */
+export type AuditPart = 'audit' | 'presentation';
+export const PART_LABEL: Record<AuditPart, string> = { audit: 'Safety audit', presentation: 'Plant presentation' };
 
 export interface AuditTotals {
   scoredSum: number;
@@ -122,6 +128,11 @@ export interface AuditTotals {
   belowOneCount: number;
   photoCount: number;
   pct: number | null;
+}
+
+/** The plant presentation check inside an audit, with its own totals. */
+export interface PresentationResult extends AuditTotals {
+  items: AuditItem[];
 }
 
 /** audits/{id}: written once by the auditor's device. */
@@ -140,6 +151,8 @@ export interface AuditDoc extends AuditTotals {
   managerName: string;
   contractors: { name: string; scope: string }[];
   items: AuditItem[];
+  /** Plant presentation check, scored separately. Absent on audits submitted before it existed. */
+  presentation?: PresentationResult;
   startedAt: number;
   clientSubmittedAt: number;
   submittedAt?: unknown;

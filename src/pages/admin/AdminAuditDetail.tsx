@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { appLink } from '@/lib/appUrl';
@@ -54,6 +54,7 @@ function VoidModal({ audit, onClose }: { audit: AuditDoc; onClose: () => void })
 
 export default function AdminAuditDetail() {
   const { auditId = '' } = useParams();
+  const [params] = useSearchParams();
   const [audit, setAudit] = useState<AuditDoc | null | undefined>(undefined);
   const [actions, setActions] = useState<ActionDoc[]>([]);
   const [voiding, setVoiding] = useState(false);
@@ -115,12 +116,12 @@ export default function AdminAuditDetail() {
         </div>
       </div>
 
-      <AuditView audit={audit} />
+      <AuditView audit={audit} initialPart={params.get('view') === 'presentation' ? 'presentation' : 'audit'} />
 
       {actions.length > 0 && (
         <section>
           <h2 className="mb-2 text-sm font-semibold">
-            Corrective actions · {open} open, {actions.length - open} closed
+            Corrective actions (safety audit) · {open} open, {actions.length - open} closed
           </h2>
           <Card className="divide-y divide-slate-100">
             {actions.map((a) => (

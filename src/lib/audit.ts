@@ -1,8 +1,9 @@
 import { localDb, type AuditSubmission } from './localdb';
 import { dateKey, monthKey } from './dates';
+import { newPresentationItems } from './presentation';
 import { MAX_OWNERS, type ActionDoc, type AuditDoc, type AuditDraft, type AuditItem, type AuditTotals, type ConfigMain } from '@/types';
 
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.6.0';
 
 export type ItemProblem = 'score' | 'remark';
 
@@ -30,6 +31,15 @@ export function computeTotals(items: AuditItem[]): AuditTotals {
   };
 }
 
+/** Plant presentation items of a draft; drafts started before the check existed get a blank one. */
+export const presentationOf = (draft: AuditDraft): AuditItem[] => draft.presentation ?? newPresentationItems();
+
+/** Items answered (scored or NA) over all items, across both parts of a draft. */
+export function draftProgress(draft: AuditDraft): { done: number; total: number } {
+  const all = [...draft.items, ...presentationOf(draft)];
+  return { done: all.filter((i) => i.na || i.score !== null).length, total: all.length };
+}
+
 /** Splits a stored "A, B" owner string into at most MAX_OWNERS names. */
 export function splitOwners(value: string | undefined): string[] {
   return (value ?? '').split(/\s*[,;&]\s*/).map((n) => n.trim()).filter(Boolean).slice(0, MAX_OWNERS);
@@ -52,7 +62,10 @@ export function buildSubmission(draft: AuditDraft, config: ConfigMain, auditor: 
   const contractor = (id: string) => config.contractors.find((c) => c.id === id)?.name ?? id;
   const now = new Date();
 
-  const items = draft.items.map((i) => ({ ...i, remark: i.remark.trim() }));
+  const clean = (list: AuditItem[]) => list.map((i) => ({ ...i, remark: i.remark.trim() }));
+  const items = clean(draft.items);
+  const presentationItems = clean(presentationOf(draft));
+  if (presentationItems.some((i) => itemProblem(i) !== null)) throw new Error('Finish the plant presentation check before submitting.');
   const audit: AuditDoc = {
     id: draft.id,
     month: monthKey(now),
@@ -73,6 +86,7 @@ export function buildSubmission(draft: AuditDraft, config: ConfigMain, auditor: 
     contractors: sub.contractors.map((c) => ({ name: contractor(c.contractorId), scope: c.scope })),
     items,
     ...computeTotals(items),
+    presentation: { items: presentationItems, ...computeTotals(presentationItems) },
     startedAt: draft.startedAt,
     clientSubmittedAt: now.getTime(),
     appVersion: APP_VERSION,

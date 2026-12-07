@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { useConfig } from '@/contexts/ConfigContext';
 import { formatDate } from '@/lib/dates';
 import { BAND_CLASS, bandOf, formatPct } from '@/lib/score';
-import type { AuditDoc } from '@/types';
+import { PART_LABEL, type AuditDoc, type AuditPart } from '@/types';
 import { scoreLabel } from './ScoreButtons';
 import { PhotoStrip } from './Photos';
 import { Badge, Card, cx } from './ui';
@@ -20,10 +21,14 @@ type Legacy = { ownerNames?: string[]; managerNames?: string[] };
 export const ownerOf = (a: AuditDoc) => a.ownerName ?? (a as unknown as Legacy).ownerNames?.join(', ') ?? '';
 export const managerOf = (a: AuditDoc) => a.managerName ?? (a as unknown as Legacy).managerNames?.join(', ') ?? '';
 
-/** Read-only audit for auditors and the safety officer. */
-export function AuditView({ audit }: { audit: AuditDoc }) {
+/** Read-only audit for auditors and the safety officer. The plant presentation check is shown as its own tab with its own score. */
+export function AuditView({ audit, initialPart = 'audit' }: { audit: AuditDoc; initialPart?: AuditPart }) {
   const { config } = useConfig();
-  const band = bandOf(audit.pct, config?.bands);
+  const [selected, setPart] = useState<AuditPart>(initialPart);
+  // Audits submitted before the presentation check existed only have the safety audit.
+  const part: AuditPart = selected === 'presentation' && audit.presentation ? 'presentation' : 'audit';
+  const shown = part === 'presentation' && audit.presentation ? audit.presentation : audit;
+  const band = bandOf(shown.pct, config?.bands);
 
   return (
     <div className="space-y-5">
@@ -36,19 +41,42 @@ export function AuditView({ audit }: { audit: AuditDoc }) {
               {formatDate(audit.clientSubmittedAt)} · {audit.auditorName}
             </p>
           </div>
-          <span className={cx('rounded-lg px-3 py-1.5 text-lg font-semibold ring-1 ring-inset', BAND_CLASS[band])}>{formatPct(audit.pct)}</span>
+          <span className={cx('rounded-lg px-3 py-1.5 text-lg font-semibold ring-1 ring-inset', BAND_CLASS[band])}>{formatPct(shown.pct)}</span>
         </div>
+        {audit.presentation && (
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Audit parts">
+            {(['audit', 'presentation'] as AuditPart[]).map((p) => {
+              const pct = p === 'audit' ? audit.pct : audit.presentation!.pct;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  role="tab"
+                  aria-selected={part === p}
+                  onClick={() => setPart(p)}
+                  className={cx(
+                    'flex flex-col items-center rounded-lg px-2 py-2 text-sm font-medium transition-colors',
+                    part === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
+                  )}
+                >
+                  {PART_LABEL[p]}
+                  <span className="text-xs font-semibold">{formatPct(pct)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         {audit.voided && <Badge className="bg-red-50 text-red-700 ring-red-600/20">Voided: {audit.voidReason}</Badge>}
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
           <div>
             <dt className="text-xs text-slate-500">Score</dt>
             <dd className="font-medium">
-              {audit.scoredSum} / {audit.applicable}
+              {shown.scoredSum} / {shown.applicable}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Findings</dt>
-            <dd className="font-medium">{audit.belowOneCount}</dd>
+            <dd className="font-medium">{shown.belowOneCount}</dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Area owner</dt>
@@ -65,7 +93,7 @@ export function AuditView({ audit }: { audit: AuditDoc }) {
       </div>
 
       <Card className="divide-y divide-slate-100">
-        {audit.items.map((i) => (
+        {shown.items.map((i) => (
           <div key={i.obsId} className="space-y-1.5 px-4 py-3">
             <div className="flex gap-3">
               <span className="w-6 shrink-0 text-sm font-medium text-slate-400">{i.no}</span>

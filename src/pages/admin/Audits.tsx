@@ -6,7 +6,7 @@ import { useConfig } from '@/contexts/ConfigContext';
 import { monthKey, monthLabel, formatDate } from '@/lib/dates';
 import { BAND_CLASS, bandOf, formatPct } from '@/lib/score';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
-import type { AuditDoc } from '@/types';
+import { PART_LABEL, type AuditDoc, type AuditPart } from '@/types';
 import { FilterSelect, monthOptions } from '@/components/FilterSelect';
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Spinner, cx } from '@/components/ui';
 
@@ -17,6 +17,8 @@ export default function Audits() {
   const areaId = params.get('area') || '';
   const subAreaId = params.get('sub') || '';
   const auditorUid = params.get('auditor') || '';
+  const part: AuditPart = params.get('type') === 'presentation' ? 'presentation' : 'audit';
+  const detailQuery = part === 'presentation' ? '?view=presentation' : '';
 
   const set = (k: string, v: string) => {
     const next = new URLSearchParams(params);
@@ -46,6 +48,21 @@ export default function Audits() {
   return (
     <div>
       <PageHeader title="Audits" subtitle={monthLabel(month)} />
+
+      <div className="mb-4 inline-grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Audit type">
+        {(['audit', 'presentation'] as AuditPart[]).map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="tab"
+            aria-selected={part === p}
+            onClick={() => set('type', p === 'audit' ? '' : p)}
+            className={cx('rounded-lg px-4 py-1.5 text-sm font-medium transition-colors', part === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700')}
+          >
+            {PART_LABEL[p]}
+          </button>
+        ))}
+      </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <FilterSelect label="Month" value={month} onChange={(v) => set('month', v)}>
@@ -88,14 +105,16 @@ export default function Audits() {
                 <th className="hidden px-4 py-3 md:table-cell">Auditor</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Date</th>
                 <th className="hidden px-4 py-3 text-right lg:table-cell">Findings</th>
-                <th className="px-4 py-3 text-right">Score</th>
+                <th className="px-4 py-3 text-right">{part === 'presentation' ? 'Presentation score' : 'Score'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {shown.map((a) => (
+              {shown.map((a) => {
+                const result = part === 'presentation' ? a.presentation : a;
+                return (
                 <tr key={a.id} className={cx('cursor-pointer hover:bg-slate-50', a.voided && 'text-slate-400')}>
                   <td className="px-4 py-3">
-                    <Link to={`/admin/audits/${a.id}`} className="block">
+                    <Link to={`/admin/audits/${a.id}${detailQuery}`} className="block">
                       <div className="font-medium">
                         {a.subAreaName} {a.voided && <Badge className="ml-1 bg-red-50 text-red-700 ring-red-600/20">Void</Badge>}
                       </div>
@@ -107,17 +126,18 @@ export default function Audits() {
                     </Link>
                   </td>
                   <td className="hidden px-4 py-3 md:table-cell">
-                    <Link to={`/admin/audits/${a.id}`} className="block">{a.auditorName}</Link>
+                    <Link to={`/admin/audits/${a.id}${detailQuery}`} className="block">{a.auditorName}</Link>
                   </td>
                   <td className="hidden px-4 py-3 text-slate-600 sm:table-cell">{formatDate(a.clientSubmittedAt)}</td>
-                  <td className="hidden px-4 py-3 text-right lg:table-cell">{a.belowOneCount}</td>
+                  <td className="hidden px-4 py-3 text-right lg:table-cell">{result ? result.belowOneCount : '-'}</td>
                   <td className="px-4 py-3 text-right">
-                    <Link to={`/admin/audits/${a.id}`} className={cx('inline-block rounded-md px-2 py-0.5 font-semibold ring-1 ring-inset', BAND_CLASS[bandOf(a.voided ? null : a.pct, config?.bands)])}>
-                      {formatPct(a.pct)}
+                    <Link to={`/admin/audits/${a.id}${detailQuery}`} className={cx('inline-block rounded-md px-2 py-0.5 font-semibold ring-1 ring-inset', BAND_CLASS[bandOf(a.voided ? null : result?.pct, config?.bands)])}>
+                      {formatPct(result?.pct)}
                     </Link>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
           <div className="flex justify-center border-t border-slate-100 p-3">

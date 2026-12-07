@@ -47,6 +47,15 @@ seed/aop-seed.json  areas, sub-areas, contractors, observations from the current
 firestore.rules, storage.rules, firestore.indexes.json
 ```
 
+## Plant presentation check
+
+Every audit has two parts: the **safety audit** and the **plant presentation check** (criteria in
+`src/lib/presentation.ts`). The auditor can do them in either order, but the audit cannot be submitted until
+both are complete. Each part is scored on its own (sum of scores / applicable items); the presentation score
+never changes the safety audit %, and only safety audit findings raise corrective actions. Safety officers see
+them separately: Audits has a Safety audit / Plant presentation switch, and the audit page has a tab for each.
+Audits submitted before this feature have no `presentation` and show "-".
+
 ## Data model
 
 | Path | Holds |
@@ -54,7 +63,7 @@ firestore.rules, storage.rules, firestore.indexes.json
 | `config/main` | Areas, sub-areas (owner/manager ids, contractors), contractor list, people directory, colour bands |
 | `config/checklists` | `lists: { [subAreaId]: Observation[] }` |
 | `users/{uid}` | Employee no, name, roles, active (written by functions only) |
-| `audits/{auditId}` | One audit with a copy of every observation text, score, remark, photos *(phase 2)* |
+| `audits/{auditId}` | One audit with a copy of every observation text, score, remark, photos *(phase 2)*. Also holds `presentation`: the plant presentation check (5 criteria from the PCW-H2 check sheet) with its own items and totals |
 | `actions/{auditId_obsId}` | One corrective action per score below 1 *(phase 3)* |
 | `summaries/{YYYY-MM}` | Monthly roll-up for the dashboard *(phase 5)* |
 
