@@ -56,6 +56,20 @@ never changes the safety audit %, and only safety audit findings raise correctiv
 them separately: Audits has a Safety audit / Plant presentation switch, and the audit page has a tab for each.
 Audits submitted before this feature have no `presentation` and show "-".
 
+## Dashboard
+
+`/admin` is the analytics dashboard. It reads the last 6 months of audits once (about one read per audit) and
+filters by month and area in the browser; open corrective actions use a single count query. Plant figures give
+every sub-area equal weight (a sub-area audited twice in a month counts as its average); voided audits are left out.
+
+- **KPIs:** safety audit score, plant presentation score (both with change vs last month), audit coverage,
+  findings, open corrective actions.
+- **Charts:** 6-month trend (safety vs presentation, with the green target line) and a green / amber / red /
+  not-audited split of sub-areas.
+- **Marks table:** group by sub-area, area or area manager (group marks = average of audited sub-areas) and sort by
+  safety marks, presentation marks, area manager, name or findings, ascending or descending. Sub-areas with no
+  audit always sort last. Sub-area and area rows link to the filtered Audits list.
+
 ## Data model
 
 | Path | Holds |

@@ -32,3 +32,15 @@ export function timeAgo(ms: number): string {
   if (h < 24) return `${h} h ago`;
   return formatDate(ms);
 }
+
+/** "Jul" for 2026-07. */
+export function monthShort(key: string): string {
+  const [y, m] = key.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'short' });
+}
+
+/** The last `count` months ending at `end`, oldest first. */
+export function lastMonths(count: number, end: string = monthKey()): string[] {
+  const [y, m] = end.split('-').map(Number);
+  return Array.from({ length: count }, (_, i) => monthKey(new Date(y, m - 1 - (count - 1 - i), 1)));
+}

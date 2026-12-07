@@ -60,7 +60,7 @@ function Prefetch({ pages }: { pages: Record<string, () => Promise<unknown>> }) 
 }
 
 const ADMIN_NAV: NavItem[] = [
-  { to: '/admin', label: 'Overview', icon: HomeIcon, end: true },
+  { to: '/admin', label: 'Dashboard', icon: HomeIcon, end: true },
   { to: '/admin/audits', label: 'Audits', icon: ClipboardIcon },
   { to: '/admin/actions', label: 'Actions', icon: WrenchIcon },
   { to: '/admin/areas', label: 'Areas', icon: MapIcon },
