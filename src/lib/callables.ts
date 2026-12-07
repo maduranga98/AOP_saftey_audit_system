@@ -28,6 +28,11 @@ export const resetCredential = call<{ uid: string; secret: string }>('resetCrede
 /** Creates a safety officer account with the setup code. Usable any number of times. */
 export const registerSafetyOfficer = call<{ name: string; email: string; password: string; setupCode: string; test: boolean }>('registerSafetyOfficer');
 
+/** Emails an audit's results to the given addresses, sent from the plant's mailbox. */
+export const sendAuditEmail = call<{ auditId: string; to: string[]; note?: string }, { ok: true; sent: number }>('sendAuditEmail');
+/** Sends a short test message so the safety officer can confirm the mailbox settings work. */
+export const sendTestEmail = call<{ to: string }>('sendTestEmail');
+
 /** Turns Firebase callable errors into a message a user can act on. */
 export function callableMessage(err: unknown): string {
   const e = err as { code?: string; message?: string };

@@ -47,6 +47,9 @@ export interface SubArea {
   /** Area owner and manager are names only: they do not sign in. */
   ownerName: string;
   managerName: string;
+  /** Email addresses (comma separated) that get the audit result by email. Optional. */
+  ownerEmail?: string;
+  managerEmail?: string;
   contractors: ContractorLink[];
   active: boolean;
 }
@@ -188,4 +191,17 @@ export interface ActionDoc {
   /** Recorded by the safety officer when closing. `fixedBy` is who did the work. */
   response?: { comment: string; fixedBy: string; photos: string[]; byUid: string; byName: string; at: unknown };
   closedAt?: unknown;
+}
+
+/** notifications/{id}: written by Cloud Functions, read and marked read by its owner. */
+export interface AppNotification {
+  id: string;
+  uid: string;
+  kind: 'audit' | 'action' | 'info';
+  title: string;
+  body: string;
+  /** In-app path to open, e.g. /admin/audits/abc. */
+  link: string;
+  read: boolean;
+  createdAt?: { toMillis: () => number } | null;
 }

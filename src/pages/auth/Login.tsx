@@ -5,6 +5,7 @@ import { isValidEmail, isValidEmpNo, isValidPin, normalizeEmpNo, PIN_LENGTH } fr
 import { PORTALS, type Portal, type Role } from '@/types';
 import { Alert, Button, Field, FullScreenSpinner, Input } from '@/components/ui';
 import { ShieldIcon } from '@/components/icons';
+import { InstallButton } from '@/components/InstallButton';
 import { useOnline } from '@/hooks/useOnline';
 import { useSetupStatus } from '@/hooks/useSetupStatus';
 
@@ -24,6 +25,27 @@ function authMessage(code: string | undefined, method: 'pin' | 'email'): string 
     default:
       return 'Could not sign in. Try again.';
   }
+}
+
+/** Picks the role to sign in as. Each role has its own sign-in link, so choosing one opens that login. */
+function RoleSelector({ current }: { current: Portal }) {
+  const navigate = useNavigate();
+  return (
+    <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Sign in as">
+      {(['audit', 'admin'] as Portal[]).map((p) => (
+        <button
+          key={p}
+          type="button"
+          role="tab"
+          aria-selected={current === p}
+          onClick={() => current !== p && navigate(`${PORTALS[p].path}/login`, { replace: true })}
+          className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${current === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+        >
+          {PORTALS[p].title}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 function Shell({ subtitle, children }: { subtitle: string; children: React.ReactNode }) {
@@ -117,7 +139,8 @@ export default function Login({ portal }: { portal: Portal }) {
   };
 
   return (
-    <Shell subtitle={`Sign in as ${target.title}`}>
+    <Shell subtitle="Choose your role to sign in">
+      <RoleSelector current={portal} />
       <form onSubmit={onSubmit} className="space-y-6">
         {!online && <Alert tone="info">You're offline. Sign-in on a new device needs internet.</Alert>}
         {portal === 'admin' && adminReady === false && (
@@ -168,8 +191,9 @@ export default function Login({ portal }: { portal: Portal }) {
         )}
 
         <Button type="submit" size="lg" className="w-full" loading={busy}>
-          Sign in
+          Sign in as {target.title.toLowerCase()}
         </Button>
+        <InstallButton className="w-full" />
 
         <div className="space-y-2 text-center text-xs text-slate-500">
           {method === 'email' ? (

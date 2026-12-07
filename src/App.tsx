@@ -78,7 +78,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
 
-              <Route path="/audit/login" element={<Login portal="audit" />} />
+              <Route path="/audit/login" element={<Login key="audit" portal="audit" />} />
               <Route
                 path="/audit/*"
                 element={
@@ -100,7 +100,7 @@ export default function App() {
               {/* The area owner/manager link was removed: owners and managers are names only. */}
               <Route path="/area/*" element={<Navigate to="/" replace />} />
 
-              <Route path="/admin/login" element={<Login portal="admin" />} />
+              <Route path="/admin/login" element={<Login key="admin" portal="admin" />} />
               <Route path="/admin/setup" element={<Setup />} />
               <Route
                 path="/admin/*"
