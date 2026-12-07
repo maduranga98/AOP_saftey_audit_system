@@ -6,7 +6,7 @@ import { HttpsError } from 'firebase-functions/v2/https';
  * Plant mailbox used to send notification emails over SMTP.
  *   SMTP_USER / SMTP_HOST / SMTP_PORT / MAIL_FROM / APP_URL: functions/.env
  *   SMTP_PASS: `firebase functions:secrets:set SMTP_PASS`
- * Defaults are for Microsoft 365 / Outlook (smtp.office365.com, port 587 with STARTTLS).
+ * Defaults are for Microsoft 365 work mailboxes (smtp.office365.com). Personal @outlook.com / @hotmail.com mailboxes use SMTP_HOST=smtp-mail.outlook.com. Port 587 with STARTTLS.
  */
 export const SMTP_PASS = defineSecret('SMTP_PASS');
 const SMTP_HOST = defineString('SMTP_HOST', { default: 'smtp.office365.com' });
@@ -14,6 +14,13 @@ const SMTP_PORT = defineString('SMTP_PORT', { default: '587' });
 export const SMTP_USER = defineString('SMTP_USER', { default: '' });
 const MAIL_FROM = defineString('MAIL_FROM', { default: '' });
 export const APP_URL = defineString('APP_URL', { default: 'https://safety-audit-app.web.app' });
+
+/** MAIL_FROM may be an address or just a display name ("AOP System"). The address always defaults to the mailbox itself. */
+function fromHeader(user: string): string {
+  const v = MAIL_FROM.value().trim().replace(/["<>]/g, '');
+  if (v.includes('@')) return `"AOP Safety Audit" <${v}>`;
+  return `"${v || 'AOP Safety Audit'}" <${user}>`;
+}
 
 export const mailConfigured = (): boolean => Boolean(SMTP_USER.value() && SMTP_PASS.value());
 
@@ -41,7 +48,7 @@ export async function sendMail(opts: { to: string[]; subject: string; html: stri
   const user = SMTP_USER.value();
   try {
     await transport.sendMail({
-      from: MAIL_FROM.value() ? `"AOP Safety Audit" <${MAIL_FROM.value()}>` : `"AOP Safety Audit" <${user}>`,
+      from: fromHeader(user),
       to: opts.to,
       subject: opts.subject,
       html: opts.html,
