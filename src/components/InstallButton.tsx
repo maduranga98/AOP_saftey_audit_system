@@ -22,3 +22,20 @@ export function InstallButton({ className }: { className?: string }) {
     </>
   );
 }
+
+/** Compact install button for the header. Only shown while the browser offers installation. */
+export function InstallIconButton() {
+  const { canInstall, install } = useInstallPrompt();
+  if (!canInstall) return null;
+  return (
+    <button
+      onClick={() => void install()}
+      className="flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-red-50 ring-1 ring-inset ring-white/30 hover:bg-brand-600 sm:ring-0"
+      aria-label="Install app"
+      title="Install app on this device"
+    >
+      <DownloadIcon width={18} height={18} />
+      <span className="hidden sm:inline">Install</span>
+    </button>
+  );
+}
