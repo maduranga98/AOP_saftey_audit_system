@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { photoUrl } from '@/lib/photos';
-import { CameraIcon, XIcon } from './icons';
+import { CameraIcon, ImageIcon, XIcon } from './icons';
 import { Spinner, cx } from './ui';
 
 export function PhotoThumb({ path, onOpen, onRemove }: { path: string; onOpen?: () => void; onRemove?: () => void }) {
@@ -85,8 +85,19 @@ export function PhotoStrip({
   onRemove?: (path: string) => void;
   busy?: boolean;
 }) {
-  const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const pick = (ref: React.RefObject<HTMLInputElement>) => {
+    setPicking(false);
+    ref.current?.click();
+  };
+  const handle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length) onAdd?.(files);
+  };
   const canAdd = onAdd && (max === undefined || paths.length < max);
 
   if (!onAdd && paths.length === 0) return null;
@@ -99,7 +110,7 @@ export function PhotoStrip({
         {canAdd && (
           <button
             type="button"
-            onClick={() => input.current?.click()}
+            onClick={() => setPicking(true)}
             disabled={busy}
             className={cx(
               'flex h-16 w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-slate-300 text-slate-500',
@@ -110,19 +121,36 @@ export function PhotoStrip({
             <span className="text-[10px]">{busy ? 'Saving' : 'Photo'}</span>
           </button>
         )}
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={(e) => {
-            const files = Array.from(e.target.files ?? []);
-            e.target.value = '';
-            if (files.length) onAdd?.(files);
-          }}
-        />
+        <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={handle} />
+        <input ref={gallery} type="file" accept="image/*" multiple hidden onChange={handle} />
       </div>
+      {picking && (
+        <div className="fixed inset-0 z-[55] flex items-end bg-black/40" onClick={() => setPicking(false)} role="dialog" aria-label="Add photo">
+          <div className="w-full space-y-1 rounded-t-2xl bg-white p-3 pb-6" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => pick(camera)}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-slate-800 active:bg-slate-50"
+            >
+              <CameraIcon /> Take photo
+            </button>
+            <button
+              type="button"
+              onClick={() => pick(gallery)}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-slate-800 active:bg-slate-50"
+            >
+              <ImageIcon /> Choose from gallery
+            </button>
+            <button
+              type="button"
+              onClick={() => setPicking(false)}
+              className="w-full rounded-xl px-3 py-3 text-center text-sm text-slate-500 active:bg-slate-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
       <PhotoViewer path={open} onClose={() => setOpen(null)} />
     </>
   );
