@@ -60,7 +60,7 @@ export async function sendMail(opts: { to: string[]; subject: string; html: stri
     // The mail server's own wording (e.g. "SmtpClientAuthentication is disabled for the Tenant") is what an admin needs.
     const detail = (e.response ?? e.message ?? '').replace(/\s+/g, ' ').slice(0, 220);
     if (e.code === 'EAUTH' || e.responseCode === 535) {
-      throw new HttpsError('failed-precondition', `The mailbox refused the login. Check SMTP_USER and the SMTP_PASS secret, and that SMTP sign-in is allowed for this mailbox. Server said: ${detail}`);
+      throw new HttpsError('failed-precondition', `The mailbox refused the login (signed in as ${user} at ${SMTP_HOST.value()}:${port}). Check SMTP_USER and the SMTP_PASS secret, and that SMTP sign-in is allowed for this mailbox. Server said: ${detail}`);
     }
     if (e.responseCode === 550 || e.responseCode === 553 || e.responseCode === 554) {
       throw new HttpsError('failed-precondition', `The mail server rejected the message (the sender must be the mailbox itself or an address it may send as). Server said: ${detail}`);
