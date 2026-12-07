@@ -22,8 +22,11 @@ export const esc = (v: unknown): string =>
 
 /** Sends one email from the plant mailbox. Throws a user-readable HttpsError when it can't. */
 export async function sendMail(opts: { to: string[]; subject: string; html: string; text: string }): Promise<void> {
-  if (!mailConfigured()) {
-    throw new HttpsError('failed-precondition', 'Email is not set up yet. Add SMTP_USER and the SMTP_PASS secret, then redeploy functions.');
+  if (!SMTP_USER.value()) {
+    throw new HttpsError('failed-precondition', 'Email is not set up: SMTP_USER is empty. Add SMTP_USER=<mailbox address> to functions/.env and redeploy functions.');
+  }
+  if (!SMTP_PASS.value()) {
+    throw new HttpsError('failed-precondition', 'Email is not set up: the SMTP_PASS secret is empty. Run "firebase functions:secrets:set SMTP_PASS" and redeploy functions.');
   }
   const port = Number(SMTP_PORT.value()) || 587;
   const transport = nodemailer.createTransport({
@@ -45,12 +48,17 @@ export async function sendMail(opts: { to: string[]; subject: string; html: stri
       text: opts.text,
     });
   } catch (err) {
-    const e = err as { code?: string; responseCode?: number; message?: string };
-    console.error('sendMail failed', e.code, e.responseCode, e.message);
+    const e = err as { code?: string; responseCode?: number; response?: string; message?: string };
+    console.error('sendMail failed', e.code, e.responseCode, e.response ?? e.message);
+    // The mail server's own wording (e.g. "SmtpClientAuthentication is disabled for the Tenant") is what an admin needs.
+    const detail = (e.response ?? e.message ?? '').replace(/\s+/g, ' ').slice(0, 220);
     if (e.code === 'EAUTH' || e.responseCode === 535) {
-      throw new HttpsError('failed-precondition', 'The mailbox refused the login. Check SMTP_USER / SMTP_PASS and that SMTP sign-in is allowed for this mailbox.');
+      throw new HttpsError('failed-precondition', `The mailbox refused the login. Check SMTP_USER and the SMTP_PASS secret, and that SMTP sign-in is allowed for this mailbox. Server said: ${detail}`);
     }
-    throw new HttpsError('unavailable', 'The email could not be sent. Try again in a moment.');
+    if (e.responseCode === 550 || e.responseCode === 553 || e.responseCode === 554) {
+      throw new HttpsError('failed-precondition', `The mail server rejected the message (the sender must be the mailbox itself or an address it may send as). Server said: ${detail}`);
+    }
+    throw new HttpsError('unavailable', `The email could not be sent (${e.code ?? 'error'}). ${detail}`);
   } finally {
     transport.close();
   }

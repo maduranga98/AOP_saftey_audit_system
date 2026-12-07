@@ -3,6 +3,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef, type ComponentType, type 
 import { useAuth } from '@/contexts/AuthContext';
 import { PORTALS, type Portal } from '@/types';
 import { LogOutIcon, ShieldIcon } from './icons';
+import { InstallIconButton } from './InstallButton';
 import { NotificationsBell } from './NotificationsBell';
 import { SyncBar } from './SyncBar';
 import { Spinner, cx } from './ui';
@@ -101,6 +102,7 @@ export function AppShell({ portal, nav, children }: { portal: Portal; nav?: NavI
               <div className="truncate text-sm font-medium">{name}</div>
               <div className="truncate text-xs text-red-100">{login}</div>
             </div>
+            <InstallIconButton />
             <NotificationsBell />
             <button
               onClick={onSignOut}
